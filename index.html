@@ -20,6 +20,7 @@
         <a href="#parkir-mundur-kanan">Parkir mundur kanan</a>
         <a href="#keluar-parkir-mundur">Keluar parkir mundur</a>
         <a href="#parkir-maju-kanan">Parkir maju kanan</a>
+        <a href="#parkir-maju-kiri">Parkir maju kiri</a>
       </nav>
     </div>
   </header>
@@ -191,6 +192,27 @@
         <div class="viewer">
           <div class="viewer-heading"><span>Tampak atas</span><span class="car-key">Mobil kamu</span></div>
           <canvas data-diagram width="520" height="600" role="img" aria-label="Diagram parkir maju ke slot di sisi kanan."></canvas>
+          <div class="transport" aria-label="Kontrol animasi">
+            <button data-play type="button">Jeda</button>
+            <button data-replay type="button">Ulangi</button>
+            <label><span>Posisi animasi</span><input data-timeline type="range" min="0" max="100" value="0"></label>
+          </div>
+        </div>
+        <div class="instructions">
+          <ol data-steps aria-label="Pilih langkah"></ol>
+          <div class="note">Jarak 3,4 m adalah contoh di diagram. Mulai belok saat moncong dan roda belakang punya ruang.</div>
+        </div>
+      </div>
+    </section>
+    <section id="parkir-maju-kiri" class="lesson" aria-labelledby="forward-left-title">
+      <div class="lesson-heading">
+        <h2 id="forward-left-title">Parkir maju dari kiri</h2>
+        <p>Masuk dengan moncong dulu ke slot tegak lurus di kiri.</p>
+      </div>
+      <div class="lesson-grid">
+        <div class="viewer">
+          <div class="viewer-heading"><span>Tampak atas</span><span class="car-key">Mobil kamu</span></div>
+          <canvas data-diagram width="520" height="600" role="img" aria-label="Diagram parkir maju ke slot di sisi kiri."></canvas>
           <div class="transport" aria-label="Kontrol animasi">
             <button data-play type="button">Jeda</button>
             <button data-replay type="button">Ulangi</button>

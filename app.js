@@ -152,11 +152,13 @@ function bayExitPose(index, t, turnLeft) {
   };
 }
 
-const forwardBaySteps = [
-  ["Siapkan ruang belok", "Cek sekitar, beri sein kanan, dan maju pelan. Beri ruang dari deretan mobil agar moncong dan roda belakang bisa melewati sudut slot."],
-  ["Belok kanan masuk slot", "Lihat sudut depan lewat kaca depan. Saat masuk, cek spion kanan karena roda belakang kanan memotong ke dalam."],
-  ["Luruskan roda dan maju", "Cek kedua garis slot di spion. Saat bodi sejajar, luruskan roda dan maju pelan. Sisakan jarak dari pembatas depan."]
-];
+function forwardBaySteps(slotSide) {
+  return [
+    ["Siapkan ruang belok", `Cek sekitar, beri sein ${slotSide}, dan maju pelan. Beri ruang dari deretan mobil agar moncong dan roda belakang bisa melewati sudut slot.`],
+    [`Belok ${slotSide} masuk slot`, `Lihat sudut depan lewat kaca depan. Saat masuk, cek spion ${slotSide} karena roda belakang ${slotSide} memotong ke dalam.`],
+    ["Luruskan roda dan maju", "Cek kedua garis slot di spion. Saat bodi sejajar, luruskan roda dan maju pelan. Sisakan jarak dari pembatas depan."]
+  ];
+}
 const forwardBayShiftY = -45;
 const forwardBayRadius = 85;
 const forwardBayTurnEndX = 220;
@@ -183,7 +185,7 @@ function setupLesson(section, { exiting = false, mirrored = false, bay = false, 
   const outside = mirrored ? "kanan" : "kiri";
   const turnChoice = section.querySelector("[data-exit-turn]");
   const turnLeft = () => turnChoice.value === "left";
-  const stepsForLesson = () => turnChoice ? bayExitSteps(turnLeft()) : forwardBay ? forwardBaySteps : bay ? baySteps(outside, inside) : exiting ? exitSteps(inside, outside) : parkingSteps(inside, outside);
+  const stepsForLesson = () => turnChoice ? bayExitSteps(turnLeft()) : forwardBay ? forwardBaySteps(outside) : bay ? baySteps(outside, inside) : exiting ? exitSteps(inside, outside) : parkingSteps(inside, outside);
   let steps = stepsForLesson();
   const pose = turnChoice ? (step, t) => bayExitPose(step, t, turnLeft()) : forwardBay ? forwardBayPose : bay ? bayPose : exiting ? exitPose : parkingPose;
   const durations = turnChoice ? [4200, 4200, 2200] : forwardBay ? [2700, 4800, 3500] : bay ? [3100, 3400, 6500] : exiting ? [2400, 3900, 3500, 4400] : [4800, 4100, 3900, 6200];
@@ -348,7 +350,8 @@ function setupLesson(section, { exiting = false, mirrored = false, bay = false, 
     const y = current.y - axleOffset * cosine;
     const steering = Math.atan((axleOffset + 34) / forwardBayRadius);
     drawCar(x, y, current.angle, true, step === 1 ? -steering : 0);
-    label(steps[step][0], 485, 48, "#ffcf85", 16);
+    const labelX = mirrored ? 485 : 35;
+    label(steps[step][0], labelX, 48, "#ffcf85", 16);
 
     const centerY = bayCenterY + forwardBayShiftY;
     if (step === 0) {
@@ -365,7 +368,7 @@ function setupLesson(section, { exiting = false, mirrored = false, bay = false, 
       if (step === 1) {
         const mirror = mirrorPosition(x, y, current.angle, -1);
         marker(mirror.x, mirror.y);
-        label("Cek spion kanan", 485, 75, "#ffcf85");
+        label(`Cek spion ${outside}`, labelX, 75, "#ffcf85");
       }
     } else {
       for (const lineY of [centerY - bayHalfWidth, centerY + bayHalfWidth]) {
@@ -605,3 +608,4 @@ setupLesson(document.querySelector("#parkir-mundur-kiri"), { bay: true });
 setupLesson(document.querySelector("#parkir-mundur-kanan"), { bay: true, mirrored: true });
 setupLesson(document.querySelector("#keluar-parkir-mundur"));
 setupLesson(document.querySelector("#parkir-maju-kanan"), { forwardBay: true, mirrored: true });
+setupLesson(document.querySelector("#parkir-maju-kiri"), { forwardBay: true });
