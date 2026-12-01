@@ -153,13 +153,13 @@ function bayExitPose(index, t, turnLeft) {
 }
 
 const forwardBaySteps = [
-  ["Siapkan ruang belok", "Cek sekitar, beri sein kanan, dan maju pelan. Ambil jarak dari deretan mobil agar moncong bisa melewati sudut mobil sebelah."],
+  ["Siapkan ruang belok", "Cek sekitar, beri sein kanan, dan maju pelan. Beri ruang dari deretan mobil agar moncong dan roda belakang bisa melewati sudut slot."],
   ["Belok kanan masuk slot", "Lihat sudut depan lewat kaca depan. Saat masuk, cek spion kanan karena roda belakang kanan memotong ke dalam."],
   ["Luruskan roda dan maju", "Cek kedua garis slot di spion. Saat bodi sejajar, luruskan roda dan maju pelan. Sisakan jarak dari pembatas depan."]
 ];
 const forwardBayShiftY = -45;
-const forwardBayRadius = 155;
-const forwardBayTurnEndX = 200;
+const forwardBayRadius = 85;
+const forwardBayTurnEndX = 220;
 
 function forwardBayPose(index, t) {
   const centerY = bayCenterY + forwardBayShiftY;
