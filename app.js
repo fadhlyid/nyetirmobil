@@ -203,17 +203,108 @@ function forwardBayExitPose(index, t, noseLeft) {
   return { x: pose.x, y: 2 * centerY - pose.y, angle: Math.PI - pose.angle };
 }
 
-function setupLesson(section, { exiting = false, mirrored = false, bay = false, forwardBay = false, forwardBayExit = false } = {}) {
+const angledTheta = Math.PI / 4;
+const angledRadius = 110;
+const angledLaneX = 237;
+const angledStartY = 425;
+const angledDepth = 158;
+const angledReflectY = 310;
+const angledPitch = 128;
+const angledBendX = angledLaneX + angledRadius * (1 - Math.cos(angledTheta));
+const angledBendY = angledStartY - angledRadius * Math.sin(angledTheta);
+const angledCenterX = angledBendX + (angledDepth + axleOffset) * Math.sin(angledTheta);
+const angledCenterY = angledBendY - (angledDepth + axleOffset) * Math.cos(angledTheta);
+
+function angledEntryPose(step, t, rearIn) {
+  if (step === 0) {
+    return {
+      x: angledLaneX,
+      y: (rearIn ? 2 * angledReflectY - angledStartY : angledStartY) + (rearIn ? 215 : 82) * (1 - t),
+      angle: 0
+    };
+  }
+  const steer = angledTheta * (step === 1 ? t : 1);
+  const x = step === 1 ? angledLaneX + angledRadius * (1 - Math.cos(steer))
+    : angledBendX + t * angledDepth * Math.sin(steer);
+  const y = step === 1 ? angledStartY - angledRadius * Math.sin(steer)
+    : angledBendY - t * angledDepth * Math.cos(steer);
+  return rearIn
+    ? { x, y: 2 * angledReflectY - y, angle: steer }
+    : { x, y, angle: -steer };
+}
+
+function angledExitPose(step, t, rearIn) {
+  if (step < 2) return angledEntryPose(2 - step, 1 - t, rearIn);
+  const end = angledEntryPose(1, 0, rearIn);
+  const progress = rearIn ? t : Math.max(0, (t - 0.26) / 0.74);
+  return { ...end, y: end.y - 45 * progress };
+}
+
+const angledLessons = [
+  {
+    id: "parkir-serong-maju",
+    steps: [
+      ["Dekati slot dari lorong", "Cek sekitar, ikuti panah lorong, lalu beri sein ke arah slot."],
+      ["Arahkan moncong ke slot", "Belok kanan pelan mengikuti kemiringan marka. Awasi sudut depan dan cek sisi kanan."],
+      ["Luruskan roda dan maju", "Saat bodi sejajar dengan garis slot, luruskan roda. Maju pelan dan sisakan jarak di depan."]
+    ]
+  },
+  {
+    id: "keluar-parkir-serong-maju",
+    exit: true,
+    steps: [
+      ["Masuk R, mundur mengikuti garis slot", "Cek lorong, spion, dan titik buta. Beri jalan pada yang melintas, lalu mundur pelan."],
+      ["Mundur sambil putar setir ke kanan", "Belok saat moncong punya ruang. Awasi sudut depan kiri saat mengayun."],
+      ["Berhenti, lalu maju searah panah", "Saat sejajar dengan lorong, luruskan roda. Pindah ke gigi maju dan jalan saat aman."]
+    ]
+  },
+  {
+    id: "parkir-serong-mundur",
+    rearIn: true,
+    steps: [
+      ["Lewati mulut slot", "Ikuti panah lorong. Beri isyarat dan maju pelan sampai cukup jauh untuk mengarahkan buritan."],
+      ["Masuk R, setir ke kanan", "Cek sekitar dan mundur pelan. Arahkan buritan ke slot sambil awasi moncong yang mengayun ke kiri."],
+      ["Luruskan roda dan mundur", "Cek kedua garis slot di spion. Saat sejajar, luruskan roda dan mundur pelan sampai masuk."]
+    ]
+  },
+  {
+    id: "keluar-parkir-serong-mundur",
+    rearIn: true,
+    exit: true,
+    steps: [
+      ["Cek lorong, lalu maju lurus", "Cek spion, titik buta, dan lalu lintas. Beri isyarat sebelum bergerak."],
+      ["Belok kanan ke arah lorong", "Saat buritan punya ruang, belok pelan. Awasi sudut belakang kiri."],
+      ["Luruskan roda dan ikuti panah", "Sejajarkan mobil dengan lorong, lalu lanjut maju saat aman."]
+    ]
+  }
+];
+
+const correctionSteps = [
+  ["Berhenti dan cek ruang", "Kalau bodi masih serong atau terlalu dekat ke satu sisi, cek lorong dan kedua spion."],
+  ["Mundur sedikit", "Masuk R. Mundur pelan untuk membuka ruang, lalu berhenti sebelum pindah ke gigi maju."],
+  ["Masuk lagi dan luruskan roda", "Maju sambil rapikan sudut. Saat sejajar dengan kedua garis, luruskan roda dan maju ke tengah slot."]
+];
+
+function correctionPose(step, t) {
+  if (step === 0) return forwardBayPose(1, 0.87);
+  if (step === 1) return forwardBayPose(1, 0.87 - 0.25 * t);
+  const straighten = 0.55;
+  if (t < straighten) return forwardBayPose(1, 0.62 + 0.38 * t / straighten);
+  return forwardBayPose(2, (t - straighten) / (1 - straighten));
+}
+
+function setupLesson(section, { exiting = false, mirrored = false, bay = false, forwardBay = false, forwardBayExit = false, angled = null, correcting = false } = {}) {
   const inside = mirrored ? "kiri" : "kanan";
   const outside = mirrored ? "kanan" : "kiri";
   const turnChoice = section.querySelector("[data-exit-turn]");
   const turnLeft = () => turnChoice.value === "left";
   const directionSteps = forwardBayExit ? forwardBayExitSteps : bayExitSteps;
   const directionPose = forwardBayExit ? forwardBayExitPose : bayExitPose;
-  const stepsForLesson = () => turnChoice ? directionSteps(turnLeft()) : forwardBay ? forwardBaySteps(outside) : bay ? baySteps(outside, inside) : exiting ? exitSteps(inside, outside) : parkingSteps(inside, outside);
+  const stepsForLesson = () => angled ? angled.steps : correcting ? correctionSteps : turnChoice ? directionSteps(turnLeft()) : forwardBay ? forwardBaySteps(outside) : bay ? baySteps(outside, inside) : exiting ? exitSteps(inside, outside) : parkingSteps(inside, outside);
   let steps = stepsForLesson();
-  const pose = turnChoice ? (step, t) => directionPose(step, t, turnLeft()) : forwardBay ? forwardBayPose : bay ? bayPose : exiting ? exitPose : parkingPose;
-  const durations = turnChoice ? (forwardBayExit ? [3500, 4800, 3100] : [4200, 4200, 2200]) : forwardBay ? [2700, 4800, 3500] : bay ? [3100, 3400, 6500] : exiting ? [2400, 3900, 3500, 4400] : [4800, 4100, 3900, 6200];
+  const angledPose = angled?.exit ? angledExitPose : angledEntryPose;
+  const pose = angled ? (step, t) => angledPose(step, t, angled.rearIn) : correcting ? correctionPose : turnChoice ? (step, t) => directionPose(step, t, turnLeft()) : forwardBay ? forwardBayPose : bay ? bayPose : exiting ? exitPose : parkingPose;
+  const durations = angled ? [4200, 4300, 4200] : correcting ? [1800, 3400, 5300] : turnChoice ? (forwardBayExit ? [3500, 4800, 3100] : [4200, 4200, 2200]) : forwardBay ? [2700, 4800, 3500] : bay ? [3100, 3400, 6500] : exiting ? [2400, 3900, 3500, 4400] : [4800, 4100, 3900, 6200];
   const canvas = section.querySelector("[data-diagram]");
   const ctx = canvas.getContext("2d");
   const play = section.querySelector("[data-play]");
@@ -347,6 +438,63 @@ function setupLesson(section, { exiting = false, mirrored = false, bay = false, 
     }
     ctx.stroke();
     ctx.setLineDash([]);
+  }
+
+  function drawAngled(progress) {
+    const rearIn = Boolean(angled.rearIn);
+    const slotY = rearIn ? 2 * angledReflectY - angledCenterY : angledCenterY;
+    const angle = rearIn ? angledTheta : -angledTheta;
+    const slope = rearIn ? 1 : -1;
+    ctx.fillStyle = "#354f44";
+    ctx.fillRect(308, 0, canvas.width - 308, canvas.height);
+    line(308, 0, 308, canvas.height, "#8ba494", [6, 6]);
+    for (const offset of [-angledPitch, 0, angledPitch]) {
+      const y = slotY + offset;
+      ctx.save();
+      ctx.translate(angledCenterX, y);
+      ctx.rotate(slope * angledTheta);
+      ctx.strokeStyle = offset === 0 ? "#c8dbba" : "#819b8c";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(-80, -43, 160, 86);
+      ctx.restore();
+      if (offset !== 0) drawCar(angledCenterX, y, angle);
+    }
+    label("↑  Lorong satu arah", 29, 44);
+    label(steps[step][0], 29, 78, "#ffcf85", 16);
+    line(115, 370, 115, 275, "#a6bcb0");
+    line(115, 275, 106, 289, "#a6bcb0");
+    line(115, 275, 124, 289, "#a6bcb0");
+    drawTrail();
+    const current = pose(step, progress);
+    const x = current.x - axleOffset * Math.sin(current.angle);
+    const y = current.y - axleOffset * Math.cos(current.angle);
+    const steering = Math.atan((axleOffset + 34) / angledRadius);
+    drawCar(x, y, current.angle, true, step === 1 ? steering : 0);
+    if (step === 1 && progress > 0.15) {
+      const front = !angled.exit || !rearIn;
+      const side = (rearIn && !angled.exit) || angled.exit ? -bodyHalfWidth : bodyHalfWidth;
+      const end = front ? -bumperOffset : bumperOffset;
+      marker(x + side * Math.cos(current.angle) + end * Math.sin(current.angle),
+        y - side * Math.sin(current.angle) + end * Math.cos(current.angle));
+    }
+  }
+
+  function drawCorrection(progress) {
+    drawBayScene(forwardBayShiftY);
+    drawTrail();
+    const current = pose(step, progress);
+    const x = current.x - axleOffset * Math.sin(current.angle);
+    const y = current.y - axleOffset * Math.cos(current.angle);
+    const steering = Math.atan((axleOffset + 34) / forwardBayRadius);
+    drawCar(x, y, current.angle, true, step === 1 || step === 2 && progress < 0.55 ? -steering : 0);
+    label(steps[step][0], 485, 48, "#ffcf85", 16);
+    const center = bayCenterY + forwardBayShiftY;
+    ctx.save();
+    if (step === 0) ctx.globalAlpha = 0.55 + 0.45 * Math.sin(Math.PI * progress);
+    for (const y of [center - bayHalfWidth, center + bayHalfWidth]) {
+      line(26, y, bayMouthX, y, "#ffcf85");
+    }
+    ctx.restore();
   }
 
   function drawBayScene(offsetY = 0) {
@@ -497,6 +645,14 @@ function setupLesson(section, { exiting = false, mirrored = false, bay = false, 
     ctx.setTransform(mirrored ? -1 : 1, 0, 0, 1, mirrored ? canvas.width : 0, 0);
     ctx.fillStyle = "#2c453c";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (angled) {
+      drawAngled(progress);
+      return;
+    }
+    if (correcting) {
+      drawCorrection(progress);
+      return;
+    }
     if (forwardBayExit) {
       drawForwardBayExit(progress);
       return;
@@ -685,6 +841,11 @@ setupLesson(document.querySelector("#keluar-parkir-mundur"));
 setupLesson(document.querySelector("#parkir-maju-kanan"), { forwardBay: true, mirrored: true });
 setupLesson(document.querySelector("#parkir-maju-kiri"), { forwardBay: true });
 setupLesson(document.querySelector("#keluar-parkir-maju"), { forwardBayExit: true });
+
+for (const angled of angledLessons) {
+  setupLesson(document.getElementById(angled.id), { angled });
+}
+setupLesson(document.querySelector("#koreksi-posisi-parkir"), { correcting: true, mirrored: true });
 
 const lessonSections = Array.from(document.querySelectorAll(".lesson"));
 const lessonLinks = Array.from(document.querySelectorAll(".lesson-nav a"));

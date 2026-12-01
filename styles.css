@@ -108,3 +108,6 @@ canvas { display: block; width: 100%; height: auto; max-height: min(51vh, 515px)
   .step-number { min-height: 25px; }
   .step-copy { display: none; }
 }
+@media (min-width: 901px) {
+  .lesson-nav { max-height: calc(100vh - 36px); overflow-y: auto; }
+}
