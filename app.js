@@ -1,5 +1,5 @@
 const steps = [
-  ["Maju dan sejajarkan bumper belakang", "Dari dekat mobil belakang, maju lurus di samping ruang parkir. Berhenti saat bumper belakang mobilmu sejajar dengan bumper belakang mobil yang parkir di depan."],
+  ["Maju dan sejajarkan bumper belakang", "Dari dekat mobil belakang, maju lurus di samping ruang parkir. Saat sejajar dengan mobil depan, sisakan jarak samping sekitar 0,5 m sesuai patokan latihan. Berhenti saat bumper belakang mobilmu sejajar dengan bumper belakang mobil yang parkir di depan."],
   ["Masuk R, setir mentok kanan", "Cek spion, titik buta, dan sekitar mobil sebelum mundur pelan. Buritan masuk ke kanan dan moncong mengayun ke kiri. Berhenti saat ujung lampu kanan mobil belakang terlihat sesuai patokan instruktur."],
   ["Luruskan roda, mundur serong", "Mundur sampai spion kanan segaris secara diagonal dengan lampu belakang kiri mobil depan. Cek ruang di sudut depan kanan sebelum belok."],
   ["Putar setir ke kiri", "Mundur pelan sampai mobil sejajar dengan tepi jalan. Cek jarak ke mobil belakang, lalu berhenti dan luruskan roda."]
@@ -19,14 +19,15 @@ let elapsed = 0;
 let playing = !reduceMotion.matches;
 let previousTime;
 
-const carX = 312;
+const carX = 328;
 const parkX = 407;
 const frontCarY = 140;
 const rearCarY = 444;
 const bumperOffset = 62;
+const bodyHalfWidth = 31;
 const axleOffset = 33;
 const radius = 80;
-const turn = 0.68;
+const turn = 0.55;
 const diagonal = (parkX - carX - 2 * radius * (1 - Math.cos(turn))) / Math.sin(turn);
 const straightX = carX + radius * (1 - Math.cos(turn));
 const straightY = frontCarY + axleOffset + radius * Math.sin(turn);
@@ -90,7 +91,7 @@ function drawCar(x, y, angle, own = false, wheel = 0) {
     box(side * 30 - 5, 23, 10, 22, 3, "#182a25");
     box(side * 32 - 5, -24, 10, 8, 3, own ? lime : "#a5b8ac");
   }
-  box(-31, -62, 62, 124, 15, own ? lime : "#a5b8ac");
+  box(-bodyHalfWidth, -bumperOffset, 2 * bodyHalfWidth, 2 * bumperOffset, 15, own ? lime : "#a5b8ac");
   box(-24, -32, 48, 24, 8, "#344f48");
   box(-23, 20, 46, 18, 6, "#344f48");
   box(-22, -6, 44, 24, 5, own ? "#afcc55" : "#849c90");
@@ -161,6 +162,19 @@ function draw(progress) {
   const steering = Math.atan((axleOffset + 34) / radius);
   const direction = step === 1 ? steering : step === 3 && progress < 0.99 ? -steering : 0;
   drawCar(x, y, current.angle, true, direction);
+  if (step === 0 && progress >= 0.98) {
+    const nearEdge = carX + bodyHalfWidth;
+    const farEdge = parkX - bodyHalfWidth;
+    const middle = (nearEdge + farEdge) / 2;
+    const measureY = frontCarY + 19;
+    ctx.lineWidth = 2;
+    line(nearEdge, measureY, farEdge, measureY, "#ffcf85");
+    line(nearEdge, measureY - 4, nearEdge, measureY + 4, "#ffcf85");
+    line(farEdge, measureY - 4, farEdge, measureY + 4, "#ffcf85");
+    line(middle, measureY, middle, spaceTop + 14, "#ffcf85", [4, 5]);
+    box(middle - 32, spaceTop + 14, 64, 25, 7, "#ffcf85");
+    label("±0,5 m", middle - 23, spaceTop + 31, "#20322e", 14);
+  }
   if (step === 1) {
     const lampY = rearCarY - 55;
     marker(parkX + 20, lampY);
