@@ -1,0 +1,236 @@
+const steps = [
+  ["Sejajarkan bumper belakang", "Berhenti sejajar dengan mobil depan. Samakan posisi kedua bumper belakang."],
+  ["Masuk R, setir mentok kanan", "Mundur pelan. Buritan masuk ke kanan dan moncong mengayun ke kiri. Berhenti saat ujung lampu kanan mobil belakang terlihat sesuai patokan instruktur."],
+  ["Luruskan roda, mundur serong", "Mundur sampai spion kanan segaris secara diagonal dengan lampu belakang kiri mobil depan. Cek ruang di sudut depan kanan sebelum belok."],
+  ["Putar setir ke kiri", "Mundur pelan sampai mobil sejajar dengan tepi jalan. Cek jarak ke mobil belakang, lalu berhenti dan luruskan roda."]
+];
+const canvas = document.querySelector("#diagram");
+const ctx = canvas.getContext("2d");
+const play = document.querySelector("#play");
+const replay = document.querySelector("#replay");
+const timeline = document.querySelector("#timeline");
+const buttons = document.querySelector("#steps");
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const durations = [2300, 4100, 3900, 4100];
+const hold = 1100;
+const lime = "#dcf477";
+let step = 0;
+let elapsed = 0;
+let playing = !reduceMotion.matches;
+let previousTime;
+
+const carX = 270;
+const parkX = 407;
+const axleOffset = 33;
+const radius = 150;
+const turn = 0.60;
+const diagonal = (parkX - carX - 2 * radius * (1 - Math.cos(turn))) / Math.sin(turn);
+const straightX = carX + radius * (1 - Math.cos(turn));
+const straightY = 140 + axleOffset + radius * Math.sin(turn);
+const lastX = straightX + diagonal * Math.sin(turn);
+const lastY = straightY + diagonal * Math.cos(turn);
+
+function pose(index, t) {
+  if (index === 0) return { x: carX, y: 120 + axleOffset + 20 * t, angle: 0 };
+  if (index === 1) {
+    const angle = turn * t;
+    return { x: carX + radius * (1 - Math.cos(angle)), y: 140 + axleOffset + radius * Math.sin(angle), angle };
+  }
+  if (index === 2) {
+    return {
+      x: straightX + t * diagonal * Math.sin(turn),
+      y: straightY + t * diagonal * Math.cos(turn),
+      angle: turn
+    };
+  }
+  const angle = turn * (1 - t);
+  return {
+    x: lastX + radius * (Math.cos(angle) - Math.cos(turn)),
+    y: lastY + radius * (Math.sin(turn) - Math.sin(angle)),
+    angle
+  };
+}
+
+function box(x, y, width, height, r, color) {
+  ctx.beginPath();
+  ctx.roundRect(x, y, width, height, r);
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+
+function line(x, y, endX, endY, color, dash = []) {
+  ctx.strokeStyle = color;
+  ctx.setLineDash(dash);
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(endX, endY);
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+function label(message, x, y, color = "#d1ded6", size = 14) {
+  ctx.fillStyle = color;
+  ctx.font = `600 ${size}px system-ui`;
+  ctx.fillText(message, x, y);
+}
+
+function drawCar(x, y, angle, own = false, wheel = 0) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(-angle);
+  for (const side of [-1, 1]) {
+    ctx.save();
+    ctx.translate(side * 30, -34);
+    ctx.rotate(wheel);
+    box(-5, -11, 10, 22, 3, "#182a25");
+    ctx.restore();
+    box(side * 30 - 5, 23, 10, 22, 3, "#182a25");
+    box(side * 32 - 5, -24, 10, 8, 3, own ? lime : "#a5b8ac");
+  }
+  box(-31, -62, 62, 124, 15, own ? lime : "#a5b8ac");
+  box(-24, -32, 48, 24, 8, "#344f48");
+  box(-23, 20, 46, 18, 6, "#344f48");
+  box(-22, -6, 44, 24, 5, own ? "#afcc55" : "#849c90");
+  for (const side of [-1, 1]) {
+    box(side * 20 - 6, -58, 12, 5, 2, "#fff7ca");
+    box(side * 20 - 6, 52, 12, 5, 2, "#9c4740");
+  }
+  if (own) {
+    ctx.strokeStyle = "#233c31";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(13, -20, 5, 0, Math.PI * 2);
+    ctx.stroke();
+    line(8, -20, 18, -20, "#233c31");
+    label("↑", -6, 12, "#233c31", 15);
+  }
+  ctx.restore();
+}
+
+function marker(x, y) {
+  ctx.beginPath();
+  ctx.arc(x, y, 10, 0, Math.PI * 2);
+  ctx.strokeStyle = "#ffcf85";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+}
+
+function draw(progress) {
+  ctx.fillStyle = "#2c453c";
+  ctx.fillRect(0, 0, 520, 680);
+  ctx.fillStyle = "#354f44";
+  ctx.fillRect(468, 0, 52, 680);
+  ctx.lineWidth = 2;
+  line(468, 0, 468, 680, "#8ba494");
+  line(117, 0, 117, 680, "#708d7e", [18, 17]);
+  ctx.strokeStyle = "#809784";
+  ctx.setLineDash([6, 8]);
+  ctx.strokeRect(360, 222, 94, 282);
+  ctx.setLineDash([]);
+  ctx.save();
+  ctx.translate(490, 26);
+  ctx.rotate(Math.PI / 2);
+  label("TEPI JALAN", 0, 0, "#c0d2c6", 13);
+  ctx.restore();
+  label("↑  Arah depan", 134, 38);
+  label("Mobil depan", 366, 62, "#d1ded6", 13);
+  label("Mobil belakang", 354, 668, "#d1ded6", 13);
+  if (step < 3) label("Ruang parkir", 366, 492, "#d1ded6", 13);
+
+  const current = pose(step, progress);
+  const x = current.x - axleOffset * Math.sin(current.angle);
+  const y = current.y - axleOffset * Math.cos(current.angle);
+  ctx.strokeStyle = "#b2cc83";
+  ctx.setLineDash([4, 6]);
+  ctx.beginPath();
+  for (let i = 0; i <= 40; i++) {
+    const point = pose(step, i / 40);
+    if (i === 0) ctx.moveTo(point.x, point.y);
+    else ctx.lineTo(point.x, point.y);
+  }
+  ctx.stroke();
+  ctx.setLineDash([]);
+  if (step === 0) line(carX - 46, 202, parkX + 34, 202, "#ffcf85", [5, 6]);
+  drawCar(parkX, 140, 0);
+  drawCar(parkX, 580, 0);
+  const direction = step === 1 ? 0.43 : step === 3 && progress < 0.99 ? -0.43 : 0;
+  drawCar(x, y, current.angle, true, direction);
+  if (step === 1) {
+    marker(parkX + 20, 525);
+    label("Lampu kanan", 256, 527, "#ffcf85");
+    line(350, 522, 416, 525, "#ffcf85", [4, 5]);
+  }
+  if (step === 2) {
+    const mirrorX = x + 32 * Math.cos(current.angle) - 20 * Math.sin(current.angle);
+    const mirrorY = y - 32 * Math.sin(current.angle) - 20 * Math.cos(current.angle);
+    line(mirrorX, mirrorY, parkX - 20, 194, "#ffcf85", [4, 5]);
+    marker(mirrorX, mirrorY);
+    marker(parkX - 20, 194);
+  }
+}
+
+steps.forEach(([title, copy], index) => {
+  const item = document.createElement("li");
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "step";
+  button.innerHTML = `<span class="step-number">${index + 1}</span><span><span class="step-title">${title}</span><span class="step-copy">${copy}</span></span>`;
+  button.addEventListener("click", () => {
+    step = index;
+    elapsed = 0;
+    updateControls();
+    render();
+  });
+  item.append(button);
+  buttons.append(item);
+});
+
+function updateControls() {
+  play.textContent = playing ? "Jeda" : "Putar";
+  buttons.querySelectorAll("button").forEach((button, index) => {
+    button.setAttribute("aria-pressed", String(index === step));
+  });
+  canvas.setAttribute("aria-label", `Tampak atas. Langkah ${step + 1}. ${steps[step][0]}.`);
+}
+
+function render() {
+  const progress = Math.min(elapsed / durations[step], 1);
+  timeline.value = Math.round(progress * 100);
+  draw(progress);
+}
+
+play.addEventListener("click", () => {
+  playing = !playing;
+  updateControls();
+});
+replay.addEventListener("click", () => {
+  elapsed = 0;
+  playing = true;
+  updateControls();
+  render();
+});
+timeline.addEventListener("input", () => {
+  elapsed = Number(timeline.value) / 100 * durations[step];
+  playing = false;
+  updateControls();
+  render();
+});
+reduceMotion.addEventListener("change", () => {
+  if (reduceMotion.matches) {
+    playing = false;
+    updateControls();
+  }
+});
+
+function animate(now) {
+  if (previousTime !== undefined && playing) {
+    elapsed = (elapsed + Math.min(now - previousTime, 50)) % (durations[step] + hold);
+    render();
+  }
+  previousTime = now;
+  requestAnimationFrame(animate);
+}
+
+updateControls();
+render();
+requestAnimationFrame(animate);
