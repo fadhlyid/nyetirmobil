@@ -72,7 +72,7 @@ function exitPose(index, t) {
 
 const baySteps = [
   ["Sejajarkan spion kiri", "Sisakan jarak samping sekitar 0,5 m. Maju sampai spion kiri sejajar dengan lampu belakang kanan mobil di depan slot."],
-  ["Maju, setir mentok kanan", "Cek ruang di depan dan kanan. Maju pelan sampai lampu belakang mobil di belakang slot terlihat di spion kiri, lalu berhenti."],
+  ["Maju, setir mentok kanan", "Cek ruang di depan dan kanan. Maju pelan untuk membentuk sudut. Gunakan lampu merah mobil di belakang slot jika terlihat di spion kiri."],
   ["Masuk R, setir ke kiri", "Cek kedua sisi dan belakang. Mundur pelan sampai sejajar dengan garis slot, lalu luruskan roda dan mundur sampai masuk."]
 ];
 const baySideGap = 17;
@@ -245,7 +245,7 @@ function setupLesson(section, { exiting = false, mirrored = false, bay = false }
     label("↑  Arah maju awal", 205, 38);
     drawTrail();
     drawCar(bayCarX, bayNeighborY, -Math.PI / 2);
-    drawCar(bayCarX, bayRearNeighborY, Math.PI / 2);
+    drawCar(bayCarX, bayRearNeighborY, -Math.PI / 2);
 
     const current = pose(step, progress);
     const x = current.x - axleOffset * Math.sin(current.angle);
@@ -260,7 +260,7 @@ function setupLesson(section, { exiting = false, mirrored = false, bay = false }
     if (step < 2) {
       const target = step === 0
         ? { x: bayCarX - 54, y: bayLineY }
-        : { x: bayCarX + 54, y: bayRearNeighborY - 20 };
+        : { x: bayCarX - 54, y: bayRearNeighborY - 20 };
       if (progress >= 0.98) {
         const mirror = mirrorPosition(x, y, current.angle, -1);
         line(mirror.x, mirror.y, target.x, target.y, "#ffcf85", [6, 5]);
@@ -278,7 +278,7 @@ function setupLesson(section, { exiting = false, mirrored = false, bay = false }
       }
       marker(target.x, target.y);
       if (step === 0) label("Lampu belakang kanan", 32, target.y + 21, "#ffcf85", 13);
-      else label("Lampu belakang", target.x + 16, target.y + 6, "#ffcf85", 13);
+      else label("Lampu belakang", target.x + 6, target.y - 17, "#ffcf85", 13);
     }
   }
 
