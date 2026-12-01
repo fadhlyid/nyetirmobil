@@ -1,6 +1,6 @@
 const steps = [
   ["Maju dan sejajarkan bumper belakang", "Dari dekat mobil belakang, maju lurus di samping ruang parkir. Berhenti saat bumper belakang mobilmu sejajar dengan bumper belakang mobil yang parkir di depan."],
-  ["Masuk R, setir mentok kanan", "Mundur pelan. Buritan masuk ke kanan dan moncong mengayun ke kiri. Berhenti saat ujung lampu kanan mobil belakang terlihat sesuai patokan instruktur."],
+  ["Masuk R, setir mentok kanan", "Cek spion, titik buta, dan sekitar mobil sebelum mundur pelan. Buritan masuk ke kanan dan moncong mengayun ke kiri. Berhenti saat ujung lampu kanan mobil belakang terlihat sesuai patokan instruktur."],
   ["Luruskan roda, mundur serong", "Mundur sampai spion kanan segaris secara diagonal dengan lampu belakang kiri mobil depan. Cek ruang di sudut depan kanan sebelum belok."],
   ["Putar setir ke kiri", "Mundur pelan sampai mobil sejajar dengan tepi jalan. Cek jarak ke mobil belakang, lalu berhenti dan luruskan roda."]
 ];
@@ -19,13 +19,14 @@ let elapsed = 0;
 let playing = !reduceMotion.matches;
 let previousTime;
 
-const carX = 270;
+const carX = 312;
 const parkX = 407;
 const frontCarY = 140;
-const rearCarY = 580;
+const rearCarY = 444;
+const bumperOffset = 62;
 const axleOffset = 33;
-const radius = 150;
-const turn = 0.60;
+const radius = 80;
+const turn = 0.68;
 const diagonal = (parkX - carX - 2 * radius * (1 - Math.cos(turn))) / Math.sin(turn);
 const straightX = carX + radius * (1 - Math.cos(turn));
 const straightY = frontCarY + axleOffset + radius * Math.sin(turn);
@@ -119,15 +120,17 @@ function marker(x, y) {
 
 function draw(progress) {
   ctx.fillStyle = "#2c453c";
-  ctx.fillRect(0, 0, 520, 680);
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.fillStyle = "#354f44";
-  ctx.fillRect(468, 0, 52, 680);
+  ctx.fillRect(468, 0, 52, canvas.height);
   ctx.lineWidth = 2;
-  line(468, 0, 468, 680, "#8ba494");
-  line(117, 0, 117, 680, "#708d7e", [18, 17]);
+  line(468, 0, 468, canvas.height, "#8ba494");
+  line(117, 0, 117, canvas.height, "#708d7e", [18, 17]);
   ctx.strokeStyle = "#809784";
   ctx.setLineDash([6, 8]);
-  ctx.strokeRect(360, 222, 94, 282);
+  const spaceTop = frontCarY + bumperOffset;
+  const spaceBottom = rearCarY - bumperOffset;
+  ctx.strokeRect(360, spaceTop, 94, spaceBottom - spaceTop);
   ctx.setLineDash([]);
   ctx.save();
   ctx.translate(490, 26);
@@ -136,8 +139,8 @@ function draw(progress) {
   ctx.restore();
   label("↑  Arah depan", 134, 38);
   label("Mobil depan", 366, 62, "#d1ded6", 13);
-  label("Mobil belakang", 354, 668, "#d1ded6", 13);
-  if (step < 3) label("Ruang parkir", 366, 492, "#d1ded6", 13);
+  label("Mobil belakang", 354, rearCarY + bumperOffset + 25, "#d1ded6", 13);
+  if (step === 0) label("Ruang parkir", 366, (spaceTop + spaceBottom) / 2, "#d1ded6", 13);
 
   const current = pose(step, progress);
   const x = current.x - axleOffset * Math.sin(current.angle);
@@ -152,15 +155,17 @@ function draw(progress) {
   }
   ctx.stroke();
   ctx.setLineDash([]);
-  if (step === 0) line(carX - 46, 202, parkX + 34, 202, "#ffcf85", [5, 6]);
+  if (step === 0) line(carX - 46, spaceTop, parkX + 34, spaceTop, "#ffcf85", [5, 6]);
   drawCar(parkX, frontCarY, 0);
   drawCar(parkX, rearCarY, 0);
-  const direction = step === 1 ? 0.43 : step === 3 && progress < 0.99 ? -0.43 : 0;
+  const steering = Math.atan((axleOffset + 34) / radius);
+  const direction = step === 1 ? steering : step === 3 && progress < 0.99 ? -steering : 0;
   drawCar(x, y, current.angle, true, direction);
   if (step === 1) {
-    marker(parkX + 20, 525);
-    label("Lampu kanan", 256, 527, "#ffcf85");
-    line(350, 522, 416, 525, "#ffcf85", [4, 5]);
+    const lampY = rearCarY - 55;
+    marker(parkX + 20, lampY);
+    label("Lampu kanan", 251, lampY + 4, "#ffcf85");
+    line(345, lampY, parkX + 9, lampY, "#ffcf85", [4, 5]);
   }
   if (step === 2) {
     const mirrorX = x + 32 * Math.cos(current.angle) - 20 * Math.sin(current.angle);
