@@ -9,10 +9,10 @@ function parkingSteps(inside, outside) {
 
 function exitSteps(inside, outside) {
   return [
-    ["Beri ruang di depan", "Cek spion dan sekitar mobil. Jika perlu ruang tambahan di depan, mundur lurus sedikit sambil menjaga jarak dari mobil belakang, lalu berhenti."],
-    [`Cek lajur, lalu maju ke ${outside}`, `Nyalakan sein ${outside}. Cek spion ${outside}, titik buta, dan lalu lintas. Saat lajur kosong, putar setir ke ${outside} dan maju pelan. Awasi sudut depan ${inside} mobilmu.`],
-    ["Luruskan roda dan maju serong", `Saat moncong sudah mengarah ke lajur di sebelah ${outside}, luruskan roda. Maju pelan sampai sisi ${inside} mobil punya ruang untuk melewati mobil yang parkir di depan.`],
-    [`Balas setir ke ${inside}, lalu lurus`, `Putar setir ke ${inside} secukupnya sampai mobil mengikuti arah lajur. Kembalikan roda ke posisi lurus, lanjutkan maju, lalu matikan sein.`]
+    ["Beri ruang di depan", "Cek sekitar. Jika perlu, mundur lurus sedikit sambil jaga jarak belakang."],
+    [`Cek lajur, lalu maju ke ${outside}`, `Sein ${outside}, cek spion dan titik buta. Saat aman, setir ke ${outside} dan maju pelan.`],
+    ["Luruskan roda dan maju serong", `Pastikan sisi ${inside} mobil cukup bebas untuk melewati mobil depan.`],
+    [`Balas setir ke ${inside}, lalu lurus`, "Setelah sejajar dengan lajur, luruskan roda dan matikan sein."]
   ];
 }
 
