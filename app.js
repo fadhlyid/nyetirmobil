@@ -2,7 +2,7 @@ const steps = [
   ["Maju dan sejajarkan bumper belakang", "Dari dekat mobil belakang, maju lurus di samping ruang parkir. Saat sejajar dengan mobil depan, sisakan jarak samping sekitar 0,5 m sesuai patokan latihan. Berhenti saat bumper belakang mobilmu sejajar dengan bumper belakang mobil yang parkir di depan."],
   ["Masuk R, setir mentok kanan", "Cek spion, titik buta, dan sekitar mobil sebelum mundur pelan. Buritan masuk ke kanan dan moncong mengayun ke kiri. Berhenti saat ujung lampu kanan mobil belakang terlihat di spion sesuai patokan instruktur."],
   ["Luruskan roda, mundur serong", "Mundur sampai spion kanan segaris secara diagonal dengan lampu belakang kiri mobil depan. Cek ruang di sudut depan kanan sebelum belok."],
-  ["Putar setir ke kiri", "Mundur pelan sampai mobil sejajar dengan tepi jalan. Cek jarak ke mobil belakang, lalu berhenti dan luruskan roda."]
+  ["Putar setir ke kiri, lalu rapikan posisi", "Mundur pelan sampai sejajar sambil cek jarak ke mobil belakang. Berhenti, luruskan roda, lalu maju sedikit jika masih terlalu dekat ke belakang. Sisakan ruang di kedua ujung."]
 ];
 const canvas = document.querySelector("#diagram");
 const ctx = canvas.getContext("2d");
@@ -13,7 +13,7 @@ const buttons = document.querySelector("#steps");
 const mirrorControl = document.querySelector("#mirror-control");
 const mirrorSide = document.querySelector("#mirror-side");
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
-const durations = [4800, 4100, 3900, 4100];
+const durations = [4800, 4100, 3900, 6200];
 const hold = 1100;
 const lime = "#dcf477";
 let step = 0;
@@ -24,7 +24,7 @@ let previousTime;
 const carX = 328;
 const parkX = 407;
 const frontCarY = 140;
-const rearCarY = 444;
+const rearCarY = 450;
 const bumperOffset = 62;
 const bodyHalfWidth = 31;
 const axleOffset = 33;
@@ -35,6 +35,10 @@ const straightX = carX + radius * (1 - Math.cos(turn));
 const straightY = frontCarY + axleOffset + radius * Math.sin(turn);
 const lastX = straightX + diagonal * Math.sin(turn);
 const lastY = straightY + diagonal * Math.cos(turn);
+const reverseEnd = 0.56;
+const forwardStart = 0.69;
+const alignedY = lastY + radius * Math.sin(turn);
+const centeredY = (frontCarY + rearCarY) / 2 + axleOffset;
 
 function pose(index, t) {
   if (index === 0) return { x: carX, y: rearCarY + (frontCarY - rearCarY) * t + axleOffset, angle: 0 };
@@ -49,7 +53,11 @@ function pose(index, t) {
       angle: turn
     };
   }
-  const angle = turn * (1 - t);
+  if (t >= reverseEnd) {
+    const forwardProgress = Math.max(0, (t - forwardStart) / (1 - forwardStart));
+    return { x: parkX, y: alignedY + (centeredY - alignedY) * forwardProgress, angle: 0 };
+  }
+  const angle = turn * (1 - t / reverseEnd);
   return {
     x: lastX + radius * (Math.cos(angle) - Math.cos(turn)),
     y: lastY + radius * (Math.sin(turn) - Math.sin(angle)),
@@ -170,7 +178,7 @@ function draw(progress) {
   drawCar(parkX, frontCarY, 0);
   drawCar(parkX, rearCarY, 0);
   const steering = Math.atan((axleOffset + 34) / radius);
-  const direction = step === 1 ? steering : step === 3 && progress < 0.99 ? -steering : 0;
+  const direction = step === 1 ? steering : step === 3 && progress < reverseEnd ? -steering : 0;
   drawCar(x, y, current.angle, true, direction);
   if (step === 0 && progress >= 0.98) {
     const nearEdge = carX + bodyHalfWidth;
@@ -184,6 +192,21 @@ function draw(progress) {
     line(middle, measureY, middle, spaceTop + 14, "#ffcf85", [4, 5]);
     box(middle - 32, spaceTop + 14, 64, 25, 7, "#ffcf85");
     label("±0,5 m", middle - 23, spaceTop + 31, "#20322e", 14);
+  }
+  if (step === 3) {
+    const phase = progress < reverseEnd ? "Mundur pelan"
+      : progress < forwardStart ? "Berhenti dan luruskan roda"
+      : progress < 1 ? "Maju sedikit"
+      : "Berhenti di tengah ruang";
+    label(phase, 134, 74, "#ffcf85", 16);
+    if (progress === 1) {
+      const gapX = parkX + bodyHalfWidth + 10;
+      for (const [fromY, toY] of [[spaceTop, y - bumperOffset], [y + bumperOffset, spaceBottom]]) {
+        line(gapX, fromY, gapX, toY, "#ffcf85");
+        line(gapX - 4, fromY, gapX + 4, fromY, "#ffcf85");
+        line(gapX - 4, toY, gapX + 4, toY, "#ffcf85");
+      }
+    }
   }
   if (step === 1 || step === 2) {
     const rearReference = step === 1;
