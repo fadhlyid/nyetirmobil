@@ -120,14 +120,16 @@ function bayPose(index, t) {
 }
 
 const bayExitShiftY = -95;
-const bayExitStartTurnX = bayMouthX + bumperOffset - axleOffset + 16;
+const bayExitRadius = 160;
+const bayExitLampX = bayCarX + 55;
+const bayExitStartTurnX = bayExitLampX - axleOffset - 20;
 
 function bayExitSteps(turnLeft) {
   const turnSide = turnLeft ? "kiri" : "kanan";
   const outerSide = turnLeft ? "kanan" : "kiri";
   return [
-    ["Maju lurus sampai buritan bebas", "Cek lorong. Maju pelan sampai bumper belakang melewati mulut slot."],
-    [`Belok ${turnSide} pelan`, `Ikuti arah lorong. Awasi sudut belakang ${outerSide} saat buritan mengayun keluar.`],
+    [`Sejajarkan spion ${turnSide} dengan lampu depan`, "Cek lorong, lalu maju lurus sampai spion sejajar dengan lampu depan mobil sebelah."],
+    [`Belok ${turnSide} pelan`, `Belok saat lorong aman dan kedua sisi cukup bebas. Awasi sudut belakang ${outerSide} saat buritan mengayun.`],
     ["Luruskan roda di lorong", "Saat mobil sejajar dengan lorong, luruskan roda dan lanjut maju."]
   ];
 }
@@ -140,12 +142,12 @@ function bayExitPose(index, t, turnLeft) {
     return { x: parkedX + (bayExitStartTurnX - parkedX) * t, y, angle: -Math.PI / 2 };
   }
   if (index === 2) {
-    return { x: bayExitStartTurnX + bayRadius, y: y - direction * (bayRadius + 22 * t), angle: turnLeft ? 0 : -Math.PI };
+    return { x: bayExitStartTurnX + bayExitRadius, y: y - direction * (bayExitRadius + 22 * t), angle: turnLeft ? 0 : -Math.PI };
   }
   const sweep = t * Math.PI / 2;
   return {
-    x: bayExitStartTurnX + bayRadius * Math.sin(sweep),
-    y: y - direction * bayRadius * (1 - Math.cos(sweep)),
+    x: bayExitStartTurnX + bayExitRadius * Math.sin(sweep),
+    y: y - direction * bayExitRadius * (1 - Math.cos(sweep)),
     angle: -Math.PI / 2 + direction * sweep
   };
 }
@@ -290,14 +292,18 @@ function setupLesson(section, { exiting = false, mirrored = false, bay = false }
     const cosine = Math.cos(current.angle);
     const x = current.x - axleOffset * sine;
     const y = current.y - axleOffset * cosine;
-    const steering = Math.atan((axleOffset + 34) / bayRadius);
+    const steering = Math.atan((axleOffset + 34) / bayExitRadius);
     drawCar(x, y, current.angle, true, step === 1 ? (turnLeft() ? -steering : steering) : 0);
     label(steps[step][0], 179, 48, "#ffcf85", 16);
 
     if (step === 0 && progress >= 0.98) {
-      const top = bayCenterY + bayExitShiftY - bayHalfWidth;
-      line(bayMouthX, top, bayMouthX, top + 2 * bayHalfWidth, "#ffcf85", [4, 5]);
-      label("Mulut slot", 73, top + 30, "#ffcf85");
+      const left = turnLeft();
+      const mirror = mirrorPosition(x, y, current.angle, left ? -1 : 1);
+      const lampY = bayExitShiftY + (left ? bayNeighborY + 20 : bayRearNeighborY - 20);
+      line(mirror.x, mirror.y, bayExitLampX, lampY, "#ffcf85", [6, 5]);
+      marker(mirror.x, mirror.y);
+      marker(bayExitLampX, lampY);
+      label("Lampu depan", bayExitLampX + 16, lampY + 5, "#ffcf85");
     }
     if (step === 1) {
       const outerSide = turnLeft() ? bodyHalfWidth : -bodyHalfWidth;
