@@ -1,5 +1,5 @@
 const steps = [
-  ["Sejajarkan bumper belakang", "Berhenti sejajar dengan mobil depan. Samakan posisi kedua bumper belakang."],
+  ["Maju dan sejajarkan bumper belakang", "Dari dekat mobil belakang, maju lurus di samping ruang parkir. Berhenti saat bumper belakang mobilmu sejajar dengan bumper belakang mobil yang parkir di depan."],
   ["Masuk R, setir mentok kanan", "Mundur pelan. Buritan masuk ke kanan dan moncong mengayun ke kiri. Berhenti saat ujung lampu kanan mobil belakang terlihat sesuai patokan instruktur."],
   ["Luruskan roda, mundur serong", "Mundur sampai spion kanan segaris secara diagonal dengan lampu belakang kiri mobil depan. Cek ruang di sudut depan kanan sebelum belok."],
   ["Putar setir ke kiri", "Mundur pelan sampai mobil sejajar dengan tepi jalan. Cek jarak ke mobil belakang, lalu berhenti dan luruskan roda."]
@@ -11,7 +11,7 @@ const replay = document.querySelector("#replay");
 const timeline = document.querySelector("#timeline");
 const buttons = document.querySelector("#steps");
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
-const durations = [2300, 4100, 3900, 4100];
+const durations = [4800, 4100, 3900, 4100];
 const hold = 1100;
 const lime = "#dcf477";
 let step = 0;
@@ -21,20 +21,22 @@ let previousTime;
 
 const carX = 270;
 const parkX = 407;
+const frontCarY = 140;
+const rearCarY = 580;
 const axleOffset = 33;
 const radius = 150;
 const turn = 0.60;
 const diagonal = (parkX - carX - 2 * radius * (1 - Math.cos(turn))) / Math.sin(turn);
 const straightX = carX + radius * (1 - Math.cos(turn));
-const straightY = 140 + axleOffset + radius * Math.sin(turn);
+const straightY = frontCarY + axleOffset + radius * Math.sin(turn);
 const lastX = straightX + diagonal * Math.sin(turn);
 const lastY = straightY + diagonal * Math.cos(turn);
 
 function pose(index, t) {
-  if (index === 0) return { x: carX, y: 120 + axleOffset + 20 * t, angle: 0 };
+  if (index === 0) return { x: carX, y: rearCarY + (frontCarY - rearCarY) * t + axleOffset, angle: 0 };
   if (index === 1) {
     const angle = turn * t;
-    return { x: carX + radius * (1 - Math.cos(angle)), y: 140 + axleOffset + radius * Math.sin(angle), angle };
+    return { x: carX + radius * (1 - Math.cos(angle)), y: frontCarY + axleOffset + radius * Math.sin(angle), angle };
   }
   if (index === 2) {
     return {
@@ -151,8 +153,8 @@ function draw(progress) {
   ctx.stroke();
   ctx.setLineDash([]);
   if (step === 0) line(carX - 46, 202, parkX + 34, 202, "#ffcf85", [5, 6]);
-  drawCar(parkX, 140, 0);
-  drawCar(parkX, 580, 0);
+  drawCar(parkX, frontCarY, 0);
+  drawCar(parkX, rearCarY, 0);
   const direction = step === 1 ? 0.43 : step === 3 && progress < 0.99 ? -0.43 : 0;
   drawCar(x, y, current.angle, true, direction);
   if (step === 1) {
