@@ -119,12 +119,46 @@ function bayPose(index, t) {
   };
 }
 
+const bayExitShiftY = -95;
+const bayExitStartTurnX = bayMouthX + bumperOffset - axleOffset + 16;
+
+function bayExitSteps(turnLeft) {
+  const turnSide = turnLeft ? "kiri" : "kanan";
+  const outerSide = turnLeft ? "kanan" : "kiri";
+  return [
+    ["Maju lurus sampai buritan bebas", "Cek lorong. Maju pelan sampai bumper belakang melewati mulut slot."],
+    [`Belok ${turnSide} pelan`, `Ikuti arah lorong. Awasi sudut belakang ${outerSide} saat buritan mengayun keluar.`],
+    ["Luruskan roda di lorong", "Saat mobil sejajar dengan lorong, luruskan roda dan lanjut maju."]
+  ];
+}
+
+function bayExitPose(index, t, turnLeft) {
+  const direction = turnLeft ? 1 : -1;
+  const y = bayCenterY + bayExitShiftY;
+  const parkedX = bayCarX - axleOffset;
+  if (index === 0) {
+    return { x: parkedX + (bayExitStartTurnX - parkedX) * t, y, angle: -Math.PI / 2 };
+  }
+  if (index === 2) {
+    return { x: bayExitStartTurnX + bayRadius, y: y - direction * (bayRadius + 22 * t), angle: turnLeft ? 0 : -Math.PI };
+  }
+  const sweep = t * Math.PI / 2;
+  return {
+    x: bayExitStartTurnX + bayRadius * Math.sin(sweep),
+    y: y - direction * bayRadius * (1 - Math.cos(sweep)),
+    angle: -Math.PI / 2 + direction * sweep
+  };
+}
+
 function setupLesson(section, { exiting = false, mirrored = false, bay = false } = {}) {
   const inside = mirrored ? "kiri" : "kanan";
   const outside = mirrored ? "kanan" : "kiri";
-  const steps = bay ? baySteps(outside, inside) : exiting ? exitSteps(inside, outside) : parkingSteps(inside, outside);
-  const pose = bay ? bayPose : exiting ? exitPose : parkingPose;
-  const durations = bay ? [3100, 3400, 6500] : exiting ? [2400, 3900, 3500, 4400] : [4800, 4100, 3900, 6200];
+  const turnChoice = section.querySelector("[data-exit-turn]");
+  const turnLeft = () => turnChoice.value === "left";
+  const stepsForLesson = () => turnChoice ? bayExitSteps(turnLeft()) : bay ? baySteps(outside, inside) : exiting ? exitSteps(inside, outside) : parkingSteps(inside, outside);
+  let steps = stepsForLesson();
+  const pose = turnChoice ? (step, t) => bayExitPose(step, t, turnLeft()) : bay ? bayPose : exiting ? exitPose : parkingPose;
+  const durations = turnChoice ? [4200, 4200, 2200] : bay ? [3100, 3400, 6500] : exiting ? [2400, 3900, 3500, 4400] : [4800, 4100, 3900, 6200];
   const canvas = section.querySelector("[data-diagram]");
   const ctx = canvas.getContext("2d");
   const play = section.querySelector("[data-play]");
@@ -233,9 +267,9 @@ function setupLesson(section, { exiting = false, mirrored = false, bay = false }
     ctx.setLineDash([]);
   }
 
-  function drawBay(progress) {
-    const top = bayCenterY - bayHalfWidth;
-    const bottom = bayCenterY + bayHalfWidth;
+  function drawBayScene(offsetY = 0) {
+    const top = bayCenterY + offsetY - bayHalfWidth;
+    const bottom = top + 2 * bayHalfWidth;
     ctx.fillStyle = "#354f44";
     ctx.fillRect(26, 0, bayMouthX - 26, canvas.height);
     ctx.lineWidth = 2;
@@ -244,11 +278,39 @@ function setupLesson(section, { exiting = false, mirrored = false, bay = false }
       line(26, y, bayMouthX, y, "#b4c7ba");
     }
     line(bayMouthX, top, bayMouthX, bottom, "#809784", [5, 6]);
+    drawCar(bayCarX, bayNeighborY + offsetY, -Math.PI / 2);
+    drawCar(bayCarX, bayRearNeighborY + offsetY, -Math.PI / 2);
+  }
+
+  function drawBayExit(progress) {
+    drawBayScene(bayExitShiftY);
+    drawTrail();
+    const current = pose(step, progress);
+    const sine = Math.sin(current.angle);
+    const cosine = Math.cos(current.angle);
+    const x = current.x - axleOffset * sine;
+    const y = current.y - axleOffset * cosine;
+    const steering = Math.atan((axleOffset + 34) / bayRadius);
+    drawCar(x, y, current.angle, true, step === 1 ? (turnLeft() ? -steering : steering) : 0);
+    label(steps[step][0], 179, 48, "#ffcf85", 16);
+
+    if (step === 0 && progress >= 0.98) {
+      const top = bayCenterY + bayExitShiftY - bayHalfWidth;
+      line(bayMouthX, top, bayMouthX, top + 2 * bayHalfWidth, "#ffcf85", [4, 5]);
+      label("Mulut slot", 73, top + 30, "#ffcf85");
+    }
+    if (step === 1) {
+      const outerSide = turnLeft() ? bodyHalfWidth : -bodyHalfWidth;
+      marker(x + outerSide * cosine + bumperOffset * sine, y - outerSide * sine + bumperOffset * cosine);
+      label(turnLeft() ? "Awasi belakang kanan" : "Awasi belakang kiri", 179, 75, "#ffcf85");
+    }
+  }
+
+  function drawBay(progress) {
+    drawBayScene();
     if (step < 2) label("Slot kosong", 46, bayCenterY + 5);
     label("↑  Arah maju awal", 205, 38);
     drawTrail();
-    drawCar(bayCarX, bayNeighborY, -Math.PI / 2);
-    drawCar(bayCarX, bayRearNeighborY, -Math.PI / 2);
 
     const current = pose(step, progress);
     const x = current.x - axleOffset * Math.sin(current.angle);
@@ -289,6 +351,10 @@ function setupLesson(section, { exiting = false, mirrored = false, bay = false }
     ctx.setTransform(mirrored ? -1 : 1, 0, 0, 1, mirrored ? canvas.width : 0, 0);
     ctx.fillStyle = "#2c453c";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (turnChoice) {
+      drawBayExit(progress);
+      return;
+    }
     if (bay) {
       drawBay(progress);
       return;
@@ -377,20 +443,31 @@ function setupLesson(section, { exiting = false, mirrored = false, bay = false }
     }
   }
 
-  steps.forEach(([title, copy], index) => {
-    const item = document.createElement("li");
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "step";
-    button.innerHTML = `<span class="step-number">${index + 1}</span><span><span class="step-title">${title}</span><span class="step-copy">${copy}</span></span>`;
-    button.addEventListener("click", () => {
-      step = index;
-      elapsed = 0;
-      updateControls();
-      render();
+  function renderSteps() {
+    buttons.replaceChildren();
+    steps.forEach(([title, copy], index) => {
+      const item = document.createElement("li");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "step";
+      button.innerHTML = `<span class="step-number">${index + 1}</span><span><span class="step-title">${title}</span><span class="step-copy">${copy}</span></span>`;
+      button.addEventListener("click", () => {
+        step = index;
+        elapsed = 0;
+        updateControls();
+        render();
+      });
+      item.append(button);
+      buttons.append(item);
     });
-    item.append(button);
-    buttons.append(item);
+  }
+
+  turnChoice?.addEventListener("change", () => {
+    steps = stepsForLesson();
+    elapsed = 0;
+    renderSteps();
+    updateControls();
+    render();
   });
 
   function updateControls() {
@@ -439,6 +516,7 @@ function setupLesson(section, { exiting = false, mirrored = false, bay = false }
     requestAnimationFrame(animate);
   }
 
+  renderSteps();
   updateControls();
   render();
   requestAnimationFrame(animate);
@@ -450,3 +528,4 @@ setupLesson(document.querySelector("#parkir-paralel-kiri"), { mirrored: true });
 setupLesson(document.querySelector("#keluar-parkir-paralel-kiri"), { exiting: true, mirrored: true });
 setupLesson(document.querySelector("#parkir-mundur-kiri"), { bay: true });
 setupLesson(document.querySelector("#parkir-mundur-kanan"), { bay: true, mirrored: true });
+setupLesson(document.querySelector("#keluar-parkir-mundur"));

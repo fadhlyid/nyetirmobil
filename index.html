@@ -18,6 +18,7 @@
         <a href="#keluar-parkir-paralel-kiri">Keluar parkir kiri</a>
         <a href="#parkir-mundur-kiri">Parkir mundur kiri</a>
         <a href="#parkir-mundur-kanan">Parkir mundur kanan</a>
+        <a href="#keluar-parkir-mundur">Keluar parkir mundur</a>
       </nav>
     </div>
   </header>
@@ -149,6 +150,34 @@
         <div class="instructions">
           <ol data-steps aria-label="Pilih langkah"></ol>
           <div class="note">Cek sekitar dan awasi ayunan moncong ke kiri saat mundur.</div>
+        </div>
+      </div>
+    </section>
+    <section id="keluar-parkir-mundur" class="lesson" aria-labelledby="bay-exit-title">
+      <div class="lesson-heading">
+        <h2 id="bay-exit-title">Keluar dari parkir mundur</h2>
+        <p>Maju keluar dari slot tegak lurus, lalu belok ke arah yang dipilih.</p>
+      </div>
+      <div class="lesson-grid">
+        <div class="viewer">
+          <div class="viewer-heading"><span>Tampak atas</span><span class="car-key">Mobil kamu</span></div>
+          <canvas data-diagram width="520" height="560" role="img" aria-label="Diagram keluar dari slot tegak lurus."></canvas>
+          <div class="transport" aria-label="Kontrol animasi">
+            <button data-play type="button">Jeda</button>
+            <button data-replay type="button">Ulangi</button>
+            <label><span>Posisi animasi</span><input data-timeline type="range" min="0" max="100" value="0"></label>
+          </div>
+        </div>
+        <div class="instructions">
+          <div class="turn-choice">
+            <label for="bay-exit-turn">Arah keluar</label>
+            <select id="bay-exit-turn" data-exit-turn>
+              <option value="left">Belok kiri</option>
+              <option value="right">Belok kanan</option>
+            </select>
+          </div>
+          <ol data-steps aria-label="Pilih langkah"></ol>
+          <div class="note">Kalau ruang belum cukup, berhenti dan koreksi posisi.</div>
         </div>
       </div>
     </section>
