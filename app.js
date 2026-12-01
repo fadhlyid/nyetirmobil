@@ -1,6 +1,6 @@
 const steps = [
   ["Maju dan sejajarkan bumper belakang", "Dari dekat mobil belakang, maju lurus di samping ruang parkir. Saat sejajar dengan mobil depan, sisakan jarak samping sekitar 0,5 m sesuai patokan latihan. Berhenti saat bumper belakang mobilmu sejajar dengan bumper belakang mobil yang parkir di depan."],
-  ["Masuk R, setir mentok kanan", "Cek spion, titik buta, dan sekitar mobil sebelum mundur pelan. Buritan masuk ke kanan dan moncong mengayun ke kiri. Berhenti saat ujung lampu kanan mobil belakang terlihat sesuai patokan instruktur."],
+  ["Masuk R, setir mentok kanan", "Cek spion, titik buta, dan sekitar mobil sebelum mundur pelan. Buritan masuk ke kanan dan moncong mengayun ke kiri. Berhenti saat ujung lampu kanan mobil belakang terlihat di spion sesuai patokan instruktur."],
   ["Luruskan roda, mundur serong", "Mundur sampai spion kanan segaris secara diagonal dengan lampu belakang kiri mobil depan. Cek ruang di sudut depan kanan sebelum belok."],
   ["Putar setir ke kiri", "Mundur pelan sampai mobil sejajar dengan tepi jalan. Cek jarak ke mobil belakang, lalu berhenti dan luruskan roda."]
 ];
@@ -10,6 +10,8 @@ const play = document.querySelector("#play");
 const replay = document.querySelector("#replay");
 const timeline = document.querySelector("#timeline");
 const buttons = document.querySelector("#steps");
+const mirrorControl = document.querySelector("#mirror-control");
+const mirrorSide = document.querySelector("#mirror-side");
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const durations = [4800, 4100, 3900, 4100];
 const hold = 1100;
@@ -119,6 +121,14 @@ function marker(x, y) {
   ctx.stroke();
 }
 
+function mirrorPosition(x, y, angle, side) {
+  const lateral = 32 * side;
+  return {
+    x: x + lateral * Math.cos(angle) - 20 * Math.sin(angle),
+    y: y - lateral * Math.sin(angle) - 20 * Math.cos(angle)
+  };
+}
+
 function draw(progress) {
   ctx.fillStyle = "#2c453c";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -175,18 +185,22 @@ function draw(progress) {
     box(middle - 32, spaceTop + 14, 64, 25, 7, "#ffcf85");
     label("±0,5 m", middle - 23, spaceTop + 31, "#20322e", 14);
   }
-  if (step === 1) {
-    const lampY = rearCarY - 55;
-    marker(parkX + 20, lampY);
-    label("Lampu kanan", 251, lampY + 4, "#ffcf85");
-    line(345, lampY, parkX + 9, lampY, "#ffcf85", [4, 5]);
-  }
-  if (step === 2) {
-    const mirrorX = x + 32 * Math.cos(current.angle) - 20 * Math.sin(current.angle);
-    const mirrorY = y - 32 * Math.sin(current.angle) - 20 * Math.cos(current.angle);
-    line(mirrorX, mirrorY, parkX - 20, 194, "#ffcf85", [4, 5]);
-    marker(mirrorX, mirrorY);
-    marker(parkX - 20, 194);
+  if (step === 1 || step === 2) {
+    const rearReference = step === 1;
+    const lampX = parkX + (rearReference ? 20 : -20);
+    const lampY = rearReference ? rearCarY - 55 : frontCarY + 54;
+    const side = rearReference ? Number(mirrorSide.value) : 1;
+    const mirror = mirrorPosition(x, y, current.angle, side);
+    if (!rearReference || progress >= 0.98) {
+      ctx.lineWidth = 2.5;
+      line(mirror.x, mirror.y, lampX, lampY, "#ffcf85", [6, 5]);
+      marker(mirror.x, mirror.y);
+    }
+    marker(lampX, lampY);
+    if (rearReference) {
+      label("Lampu kanan", 244, lampY + 4, "#ffcf85");
+      line(342, lampY, lampX - 11, lampY, "#ffcf85");
+    }
   }
 }
 
@@ -207,6 +221,7 @@ steps.forEach(([title, copy], index) => {
 });
 
 function updateControls() {
+  mirrorControl.hidden = step !== 1;
   play.textContent = playing ? "Jeda" : "Putar";
   buttons.querySelectorAll("button").forEach((button, index) => {
     button.setAttribute("aria-pressed", String(index === step));
@@ -230,6 +245,7 @@ replay.addEventListener("click", () => {
   updateControls();
   render();
 });
+mirrorSide.addEventListener("change", render);
 timeline.addEventListener("input", () => {
   elapsed = Number(timeline.value) / 100 * durations[step];
   playing = false;
@@ -245,7 +261,7 @@ reduceMotion.addEventListener("change", () => {
 
 function animate(now) {
   if (previousTime !== undefined && playing) {
-    elapsed = (elapsed + Math.min(now - previousTime, 50)) % (durations[step] + hold);
+    elapsed = (elapsed + Math.min(now - previousTime, 50)) % (durations[step] + (step === 1 ? 2200 : hold));
     render();
   }
   previousTime = now;
