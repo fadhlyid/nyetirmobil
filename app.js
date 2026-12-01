@@ -351,6 +351,15 @@ function setupLesson(section, { exiting = false, mirrored = false, bay = false, 
     label(steps[step][0], 485, 48, "#ffcf85", 16);
 
     const centerY = bayCenterY + forwardBayShiftY;
+    if (step === 0) {
+      const from = bayCarX + bumperOffset;
+      const to = x - bodyHalfWidth;
+      const measureY = bayRearNeighborY + forwardBayShiftY;
+      line(from, measureY, to, measureY, "#ffcf85");
+      line(from, measureY - 5, from, measureY + 5, "#ffcf85");
+      line(to, measureY - 5, to, measureY + 5, "#ffcf85");
+      label("±3,4 m", (from + to) / 2 - 23, measureY - 10, "#ffcf85");
+    }
     if (step < 2) {
       marker(bayMouthX, centerY + bayHalfWidth);
       if (step === 1) {
