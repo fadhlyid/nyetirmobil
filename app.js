@@ -227,6 +227,33 @@ function setupLesson(section, { exiting = false, mirrored = false, bay = false, 
   let playing = !reduceMotion.matches;
   let previousTime;
 
+  const viewer = canvas.closest(".viewer");
+  if (turnChoice) canvas.before(turnChoice.closest(".turn-choice"));
+
+  const stepControls = document.createElement("div");
+  stepControls.className = "step-controls";
+  stepControls.innerHTML = `
+    <button type="button" data-prev-step aria-label="Langkah sebelumnya">← <span>Sebelumnya</span></button>
+    <span class="step-progress" aria-live="polite"></span>
+    <button type="button" data-next-step aria-label="Langkah berikutnya"><span>Berikutnya</span> →</button>
+  `;
+  const previousStep = stepControls.querySelector("[data-prev-step]");
+  const nextStep = stepControls.querySelector("[data-next-step]");
+  const stepProgress = stepControls.querySelector(".step-progress");
+  const summary = document.createElement("p");
+  summary.className = "active-instruction";
+  viewer.append(stepControls, summary);
+
+  function selectStep(index) {
+    step = index;
+    elapsed = 0;
+    updateControls();
+    render();
+  }
+
+  previousStep.addEventListener("click", () => selectStep(step - 1));
+  nextStep.addEventListener("click", () => selectStep(step + 1));
+
   function box(x, y, width, height, r, color) {
     ctx.beginPath();
     ctx.roundRect(x, y, width, height, r);
@@ -578,12 +605,7 @@ function setupLesson(section, { exiting = false, mirrored = false, bay = false, 
       button.type = "button";
       button.className = "step";
       button.innerHTML = `<span class="step-number">${index + 1}</span><span><span class="step-title">${title}</span><span class="step-copy">${copy}</span></span>`;
-      button.addEventListener("click", () => {
-        step = index;
-        elapsed = 0;
-        updateControls();
-        render();
-      });
+      button.addEventListener("click", () => selectStep(index));
       item.append(button);
       buttons.append(item);
     });
@@ -599,6 +621,10 @@ function setupLesson(section, { exiting = false, mirrored = false, bay = false, 
 
   function updateControls() {
     play.textContent = playing ? "Jeda" : "Putar";
+    previousStep.disabled = step === 0;
+    nextStep.disabled = step === steps.length - 1;
+    stepProgress.textContent = `Langkah ${step + 1} dari ${steps.length}`;
+    summary.textContent = `${steps[step][0]}. ${steps[step][1]}`;
     buttons.querySelectorAll("button").forEach((button, index) => {
       button.setAttribute("aria-pressed", String(index === step));
     });
@@ -635,7 +661,7 @@ function setupLesson(section, { exiting = false, mirrored = false, bay = false, 
   });
 
   function animate(now) {
-    if (previousTime !== undefined && playing) {
+    if (previousTime !== undefined && playing && !section.hidden) {
       elapsed = (elapsed + Math.min(now - previousTime, 50)) % (durations[step] + (!exiting && step === 1 ? 2200 : 1100));
       render();
     }
@@ -659,3 +685,50 @@ setupLesson(document.querySelector("#keluar-parkir-mundur"));
 setupLesson(document.querySelector("#parkir-maju-kanan"), { forwardBay: true, mirrored: true });
 setupLesson(document.querySelector("#parkir-maju-kiri"), { forwardBay: true });
 setupLesson(document.querySelector("#keluar-parkir-maju"), { forwardBayExit: true });
+
+const lessonSections = Array.from(document.querySelectorAll(".lesson"));
+const lessonLinks = Array.from(document.querySelectorAll(".lesson-nav a"));
+const lessonPicker = document.querySelector("#lesson-picker");
+
+for (const group of document.querySelectorAll(".nav-group")) {
+  const options = document.createElement("optgroup");
+  options.label = group.querySelector("h2").textContent;
+  for (const link of group.querySelectorAll("a")) {
+    const title = document.querySelector(`${link.hash} .lesson-heading h2`);
+    options.append(new Option(title.textContent, link.hash));
+  }
+  lessonPicker.append(options);
+}
+
+function showLesson() {
+  const current = lessonSections.find(section => `#${section.id}` === location.hash) || lessonSections[0];
+  for (const section of lessonSections) section.hidden = section !== current;
+  for (const link of lessonLinks) {
+    if (link.hash === `#${current.id}`) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  }
+  lessonPicker.value = `#${current.id}`;
+}
+
+function navigateLesson(hash) {
+  if (location.hash !== hash) history.pushState(null, "", hash);
+  showLesson();
+  window.scrollTo(0, 0);
+}
+
+for (const link of lessonLinks) {
+  link.addEventListener("click", event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    navigateLesson(link.hash);
+    document.querySelector(`${link.hash} .lesson-heading h2`).focus({ preventScroll: true });
+  });
+}
+for (const heading of document.querySelectorAll(".lesson-heading h2")) heading.tabIndex = -1;
+lessonPicker.addEventListener("change", () => navigateLesson(lessonPicker.value));
+window.addEventListener("popstate", showLesson);
+window.addEventListener("hashchange", showLesson);
+showLesson();
+if (location.hash) {
+  window.addEventListener("load", () => requestAnimationFrame(() => window.scrollTo(0, 0)), { once: true });
+}

@@ -11,249 +11,269 @@
   <header class="site-header">
     <div class="shell header-inner">
       <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">◎</span> Ruang Setir</a>
-      <nav aria-label="Daftar latihan">
-        <a href="#parkir-paralel-kanan">Parkir paralel kanan</a>
-        <a href="#keluar-parkir-paralel-kanan">Keluar parkir kanan</a>
-        <a href="#parkir-paralel-kiri">Parkir paralel kiri</a>
-        <a href="#keluar-parkir-paralel-kiri">Keluar parkir kiri</a>
-        <a href="#parkir-mundur-kiri">Parkir mundur kiri</a>
-        <a href="#parkir-mundur-kanan">Parkir mundur kanan</a>
-        <a href="#keluar-parkir-mundur">Keluar parkir mundur</a>
-        <a href="#parkir-maju-kanan">Parkir maju kanan</a>
-        <a href="#parkir-maju-kiri">Parkir maju kiri</a>
-        <a href="#keluar-parkir-maju">Keluar parkir maju</a>
-      </nav>
+      <span class="site-context">Latihan parkir mobil setir kanan</span>
     </div>
   </header>
   <main class="shell">
     <div class="intro">
       <h1>Belajar nyetir mobil</h1>
-      <p>Latihan visual langkah demi langkah untuk mobil setir kanan.</p>
+      <p>Pilih manuver, lalu ikuti gerakan mobil langkah demi langkah.</p>
     </div>
-    <section id="parkir-paralel-kanan" class="lesson" aria-labelledby="lesson-title">
-      <div class="lesson-heading">
-        <h2 id="lesson-title">Parkir paralel kanan</h2>
-        <p>Mundur ke ruang parkir di sisi kanan mobil.</p>
-      </div>
-      <div class="lesson-grid">
-        <div class="viewer">
-          <div class="viewer-heading"><span>Tampak atas</span><span class="car-key">Mobil kamu</span></div>
-          <canvas data-diagram width="520" height="560" role="img" aria-label="Diagram parkir paralel kanan, dengan mobil latihan di kiri ruang parkir."></canvas>
-          <div class="transport" aria-label="Kontrol animasi">
-            <button data-play type="button">Jeda</button>
-            <button data-replay type="button">Ulangi</button>
-            <label><span>Posisi animasi</span><input data-timeline type="range" min="0" max="100" value="0"></label>
+    <div class="workspace">
+      <aside class="lesson-menu" aria-label="Pemilih latihan">
+        <div class="mobile-picker">
+          <label for="lesson-picker">Pilih latihan</label>
+          <select id="lesson-picker"></select>
+        </div>
+        <nav class="lesson-nav" aria-label="Daftar latihan">
+          <div class="nav-group">
+            <h2>Parkir paralel</h2>
+            <a href="#parkir-paralel-kanan">Masuk dari kanan</a>
+            <a href="#keluar-parkir-paralel-kanan">Keluar dari sisi kanan</a>
+            <a href="#parkir-paralel-kiri">Masuk dari kiri</a>
+            <a href="#keluar-parkir-paralel-kiri">Keluar dari sisi kiri</a>
           </div>
-        </div>
-        <div class="instructions">
-          <ol data-steps aria-label="Pilih langkah"></ol>
-          <div class="note">Cek sekitar dan berhenti jika jarak belum jelas.</div>
-        </div>
-      </div>
-    </section>
-    <section id="keluar-parkir-paralel-kanan" class="lesson" aria-labelledby="exit-title">
-      <div class="lesson-heading">
-        <h2 id="exit-title">Keluar dari parkir paralel kanan</h2>
-        <p>Dari posisi parkir di sisi kanan, bergabung kembali ke lajur di sebelah kiri.</p>
-      </div>
-      <div class="lesson-grid">
-        <div class="viewer">
-          <div class="viewer-heading"><span>Tampak atas</span><span class="car-key">Mobil kamu</span></div>
-          <canvas data-diagram width="520" height="560" role="img" aria-label="Diagram keluar dari parkir paralel kanan."></canvas>
-          <div class="transport" aria-label="Kontrol animasi">
-            <button data-play type="button">Jeda</button>
-            <button data-replay type="button">Ulangi</button>
-            <label><span>Posisi animasi</span><input data-timeline type="range" min="0" max="100" value="0"></label>
+          <div class="nav-group">
+            <h2>Parkir mundur 90°</h2>
+            <a href="#parkir-mundur-kanan">Masuk dari kanan</a>
+            <a href="#parkir-mundur-kiri">Masuk dari kiri</a>
+            <a href="#keluar-parkir-mundur">Keluar maju</a>
           </div>
-        </div>
-        <div class="instructions">
-          <ol data-steps aria-label="Pilih langkah"></ol>
-          <div class="note">Beri jalan pada kendaraan, pesepeda, dan pejalan kaki.</div>
-        </div>
-      </div>
-    </section>
-    <section id="parkir-paralel-kiri" class="lesson" aria-labelledby="left-title">
-      <div class="lesson-heading">
-        <h2 id="left-title">Parkir paralel kiri</h2>
-        <p>Mundur ke ruang parkir di sisi kiri mobil.</p>
-      </div>
-      <div class="lesson-grid">
-        <div class="viewer">
-          <div class="viewer-heading"><span>Tampak atas</span><span class="car-key">Mobil kamu</span></div>
-          <canvas data-diagram width="520" height="560" role="img" aria-label="Diagram parkir paralel kiri, dengan mobil latihan di kanan ruang parkir."></canvas>
-          <div class="transport" aria-label="Kontrol animasi">
-            <button data-play type="button">Jeda</button>
-            <button data-replay type="button">Ulangi</button>
-            <label><span>Posisi animasi</span><input data-timeline type="range" min="0" max="100" value="0"></label>
+          <div class="nav-group">
+            <h2>Parkir maju 90°</h2>
+            <a href="#parkir-maju-kanan">Masuk dari kanan</a>
+            <a href="#parkir-maju-kiri">Masuk dari kiri</a>
+            <a href="#keluar-parkir-maju">Keluar mundur</a>
           </div>
-        </div>
-        <div class="instructions">
-          <ol data-steps aria-label="Pilih langkah"></ol>
-          <div class="note">Cek sekitar dan berhenti jika jarak belum jelas.</div>
-        </div>
-      </div>
-    </section>
-    <section id="keluar-parkir-paralel-kiri" class="lesson" aria-labelledby="exit-left-title">
-      <div class="lesson-heading">
-        <h2 id="exit-left-title">Keluar dari parkir paralel kiri</h2>
-        <p>Dari posisi parkir di sisi kiri, bergabung kembali ke lajur di sebelah kanan.</p>
-      </div>
-      <div class="lesson-grid">
-        <div class="viewer">
-          <div class="viewer-heading"><span>Tampak atas</span><span class="car-key">Mobil kamu</span></div>
-          <canvas data-diagram width="520" height="560" role="img" aria-label="Diagram keluar dari parkir paralel kiri."></canvas>
-          <div class="transport" aria-label="Kontrol animasi">
-            <button data-play type="button">Jeda</button>
-            <button data-replay type="button">Ulangi</button>
-            <label><span>Posisi animasi</span><input data-timeline type="range" min="0" max="100" value="0"></label>
+        </nav>
+      </aside>
+      <div class="lesson-stage">
+        <section id="parkir-paralel-kanan" class="lesson" aria-labelledby="lesson-title">
+          <div class="lesson-heading">
+            <h2 id="lesson-title">Parkir paralel kanan</h2>
+            <p>Mundur ke ruang parkir di sisi kanan mobil.</p>
           </div>
-        </div>
-        <div class="instructions">
-          <ol data-steps aria-label="Pilih langkah"></ol>
-          <div class="note">Beri jalan pada kendaraan, pesepeda, dan pejalan kaki.</div>
-        </div>
-      </div>
-    </section>
-    <section id="parkir-mundur-kiri" class="lesson" aria-labelledby="bay-left-title">
-      <div class="lesson-heading">
-        <h2 id="bay-left-title">Parkir mundur dari kiri</h2>
-        <p>Mundur ke slot tegak lurus di sisi kiri.</p>
-      </div>
-      <div class="lesson-grid">
-        <div class="viewer">
-          <div class="viewer-heading"><span>Tampak atas</span><span class="car-key">Mobil kamu</span></div>
-          <canvas data-diagram width="520" height="560" role="img" aria-label="Diagram mundur ke slot di sisi kiri."></canvas>
-          <div class="transport" aria-label="Kontrol animasi">
-            <button data-play type="button">Jeda</button>
-            <button data-replay type="button">Ulangi</button>
-            <label><span>Posisi animasi</span><input data-timeline type="range" min="0" max="100" value="0"></label>
+          <div class="lesson-grid">
+            <div class="viewer">
+              <div class="viewer-heading"><span>Tampak atas</span><span class="car-key">Mobil kamu</span></div>
+              <canvas data-diagram width="520" height="560" role="img" aria-label="Diagram parkir paralel kanan, dengan mobil latihan di kiri ruang parkir."></canvas>
+              <div class="transport" aria-label="Kontrol animasi">
+                <button data-play type="button">Jeda</button>
+                <button data-replay type="button">Ulangi</button>
+                <label><span>Posisi animasi</span><input data-timeline type="range" min="0" max="100" value="0"></label>
+              </div>
+            </div>
+            <div class="instructions">
+              <ol data-steps aria-label="Pilih langkah"></ol>
+              <div class="note">Cek sekitar dan berhenti jika jarak belum jelas.</div>
+            </div>
           </div>
-        </div>
-        <div class="instructions">
-          <ol data-steps aria-label="Pilih langkah"></ol>
-          <div class="note">Cek sekitar dan awasi ayunan moncong ke kanan saat mundur.</div>
-        </div>
-      </div>
-    </section>
-    <section id="parkir-mundur-kanan" class="lesson" aria-labelledby="bay-right-title">
-      <div class="lesson-heading">
-        <h2 id="bay-right-title">Parkir mundur dari kanan</h2>
-        <p>Mundur ke slot tegak lurus di sisi kanan.</p>
-      </div>
-      <div class="lesson-grid">
-        <div class="viewer">
-          <div class="viewer-heading"><span>Tampak atas</span><span class="car-key">Mobil kamu</span></div>
-          <canvas data-diagram width="520" height="560" role="img" aria-label="Diagram mundur ke slot di sisi kanan."></canvas>
-          <div class="transport" aria-label="Kontrol animasi">
-            <button data-play type="button">Jeda</button>
-            <button data-replay type="button">Ulangi</button>
-            <label><span>Posisi animasi</span><input data-timeline type="range" min="0" max="100" value="0"></label>
+        </section>
+        <section id="keluar-parkir-paralel-kanan" class="lesson" aria-labelledby="exit-title">
+          <div class="lesson-heading">
+            <h2 id="exit-title">Keluar dari parkir paralel kanan</h2>
+            <p>Dari posisi parkir di sisi kanan, bergabung kembali ke lajur di sebelah kiri.</p>
           </div>
-        </div>
-        <div class="instructions">
-          <ol data-steps aria-label="Pilih langkah"></ol>
-          <div class="note">Cek sekitar dan awasi ayunan moncong ke kiri saat mundur.</div>
-        </div>
-      </div>
-    </section>
-    <section id="keluar-parkir-mundur" class="lesson" aria-labelledby="bay-exit-title">
-      <div class="lesson-heading">
-        <h2 id="bay-exit-title">Keluar dari parkir mundur</h2>
-        <p>Maju keluar dari slot tegak lurus, lalu belok ke arah yang dipilih.</p>
-      </div>
-      <div class="lesson-grid">
-        <div class="viewer">
-          <div class="viewer-heading"><span>Tampak atas</span><span class="car-key">Mobil kamu</span></div>
-          <canvas data-diagram width="520" height="600" role="img" aria-label="Diagram keluar dari slot tegak lurus."></canvas>
-          <div class="transport" aria-label="Kontrol animasi">
-            <button data-play type="button">Jeda</button>
-            <button data-replay type="button">Ulangi</button>
-            <label><span>Posisi animasi</span><input data-timeline type="range" min="0" max="100" value="0"></label>
+          <div class="lesson-grid">
+            <div class="viewer">
+              <div class="viewer-heading"><span>Tampak atas</span><span class="car-key">Mobil kamu</span></div>
+              <canvas data-diagram width="520" height="560" role="img" aria-label="Diagram keluar dari parkir paralel kanan."></canvas>
+              <div class="transport" aria-label="Kontrol animasi">
+                <button data-play type="button">Jeda</button>
+                <button data-replay type="button">Ulangi</button>
+                <label><span>Posisi animasi</span><input data-timeline type="range" min="0" max="100" value="0"></label>
+              </div>
+            </div>
+            <div class="instructions">
+              <ol data-steps aria-label="Pilih langkah"></ol>
+              <div class="note">Beri jalan pada kendaraan, pesepeda, dan pejalan kaki.</div>
+            </div>
           </div>
-        </div>
-        <div class="instructions">
-          <div class="turn-choice">
-            <label for="bay-exit-turn">Arah keluar</label>
-            <select id="bay-exit-turn" data-exit-turn>
-              <option value="left">Belok kiri</option>
-              <option value="right">Belok kanan</option>
-            </select>
+        </section>
+        <section id="parkir-paralel-kiri" class="lesson" aria-labelledby="left-title">
+          <div class="lesson-heading">
+            <h2 id="left-title">Parkir paralel kiri</h2>
+            <p>Mundur ke ruang parkir di sisi kiri mobil.</p>
           </div>
-          <ol data-steps aria-label="Pilih langkah"></ol>
-          <div class="note">Buritan boleh masih di slot saat mulai belok jika ruang ayunnya cukup. Kalau ragu, berhenti. Maju lurus sedikit lagi jika ada ruang.</div>
-        </div>
-      </div>
-    </section>
-    <section id="parkir-maju-kanan" class="lesson" aria-labelledby="forward-right-title">
-      <div class="lesson-heading">
-        <h2 id="forward-right-title">Parkir maju dari kanan</h2>
-        <p>Masuk dengan moncong dulu ke slot tegak lurus di kanan.</p>
-      </div>
-      <div class="lesson-grid">
-        <div class="viewer">
-          <div class="viewer-heading"><span>Tampak atas</span><span class="car-key">Mobil kamu</span></div>
-          <canvas data-diagram width="520" height="600" role="img" aria-label="Diagram parkir maju ke slot di sisi kanan."></canvas>
-          <div class="transport" aria-label="Kontrol animasi">
-            <button data-play type="button">Jeda</button>
-            <button data-replay type="button">Ulangi</button>
-            <label><span>Posisi animasi</span><input data-timeline type="range" min="0" max="100" value="0"></label>
+          <div class="lesson-grid">
+            <div class="viewer">
+              <div class="viewer-heading"><span>Tampak atas</span><span class="car-key">Mobil kamu</span></div>
+              <canvas data-diagram width="520" height="560" role="img" aria-label="Diagram parkir paralel kiri, dengan mobil latihan di kanan ruang parkir."></canvas>
+              <div class="transport" aria-label="Kontrol animasi">
+                <button data-play type="button">Jeda</button>
+                <button data-replay type="button">Ulangi</button>
+                <label><span>Posisi animasi</span><input data-timeline type="range" min="0" max="100" value="0"></label>
+              </div>
+            </div>
+            <div class="instructions">
+              <ol data-steps aria-label="Pilih langkah"></ol>
+              <div class="note">Cek sekitar dan berhenti jika jarak belum jelas.</div>
+            </div>
           </div>
-        </div>
-        <div class="instructions">
-          <ol data-steps aria-label="Pilih langkah"></ol>
-          <div class="note">Jarak 3,4 m adalah contoh di diagram. Mulai belok saat moncong dan roda belakang punya ruang.</div>
-        </div>
-      </div>
-    </section>
-    <section id="parkir-maju-kiri" class="lesson" aria-labelledby="forward-left-title">
-      <div class="lesson-heading">
-        <h2 id="forward-left-title">Parkir maju dari kiri</h2>
-        <p>Masuk dengan moncong dulu ke slot tegak lurus di kiri.</p>
-      </div>
-      <div class="lesson-grid">
-        <div class="viewer">
-          <div class="viewer-heading"><span>Tampak atas</span><span class="car-key">Mobil kamu</span></div>
-          <canvas data-diagram width="520" height="600" role="img" aria-label="Diagram parkir maju ke slot di sisi kiri."></canvas>
-          <div class="transport" aria-label="Kontrol animasi">
-            <button data-play type="button">Jeda</button>
-            <button data-replay type="button">Ulangi</button>
-            <label><span>Posisi animasi</span><input data-timeline type="range" min="0" max="100" value="0"></label>
+        </section>
+        <section id="keluar-parkir-paralel-kiri" class="lesson" aria-labelledby="exit-left-title">
+          <div class="lesson-heading">
+            <h2 id="exit-left-title">Keluar dari parkir paralel kiri</h2>
+            <p>Dari posisi parkir di sisi kiri, bergabung kembali ke lajur di sebelah kanan.</p>
           </div>
-        </div>
-        <div class="instructions">
-          <ol data-steps aria-label="Pilih langkah"></ol>
-          <div class="note">Jarak 3,4 m adalah contoh di diagram. Mulai belok saat moncong dan roda belakang punya ruang.</div>
-        </div>
-      </div>
-    </section>
-    <section id="keluar-parkir-maju" class="lesson" aria-labelledby="forward-exit-title">
-      <div class="lesson-heading">
-        <h2 id="forward-exit-title">Keluar dari parkir maju</h2>
-        <p>Mundur dari slot tegak lurus. Pilih arah moncong saat mobil siap maju lagi.</p>
-      </div>
-      <div class="lesson-grid">
-        <div class="viewer">
-          <div class="viewer-heading"><span>Tampak atas</span><span class="car-key">Mobil kamu</span></div>
-          <canvas data-diagram width="520" height="600" role="img" aria-label="Diagram mundur keluar dari slot tegak lurus."></canvas>
-          <div class="transport" aria-label="Kontrol animasi">
-            <button data-play type="button">Jeda</button>
-            <button data-replay type="button">Ulangi</button>
-            <label><span>Posisi animasi</span><input data-timeline type="range" min="0" max="100" value="0"></label>
+          <div class="lesson-grid">
+            <div class="viewer">
+              <div class="viewer-heading"><span>Tampak atas</span><span class="car-key">Mobil kamu</span></div>
+              <canvas data-diagram width="520" height="560" role="img" aria-label="Diagram keluar dari parkir paralel kiri."></canvas>
+              <div class="transport" aria-label="Kontrol animasi">
+                <button data-play type="button">Jeda</button>
+                <button data-replay type="button">Ulangi</button>
+                <label><span>Posisi animasi</span><input data-timeline type="range" min="0" max="100" value="0"></label>
+              </div>
+            </div>
+            <div class="instructions">
+              <ol data-steps aria-label="Pilih langkah"></ol>
+              <div class="note">Beri jalan pada kendaraan, pesepeda, dan pejalan kaki.</div>
+            </div>
           </div>
-        </div>
-        <div class="instructions">
-          <div class="turn-choice">
-            <label for="forward-exit-turn">Arah moncong</label>
-            <select id="forward-exit-turn" data-exit-turn>
-              <option value="left">Ke kiri</option>
-              <option value="right">Ke kanan</option>
-            </select>
+        </section>
+        <section id="parkir-mundur-kiri" class="lesson" aria-labelledby="bay-left-title">
+          <div class="lesson-heading">
+            <h2 id="bay-left-title">Parkir mundur dari kiri</h2>
+            <p>Mundur ke slot tegak lurus di sisi kiri.</p>
           </div>
-          <ol data-steps aria-label="Pilih langkah"></ol>
-          <div class="note">Kalau sudut depan belum bebas, berhenti atau mundur lurus sedikit lagi jika lorong aman.</div>
-        </div>
+          <div class="lesson-grid">
+            <div class="viewer">
+              <div class="viewer-heading"><span>Tampak atas</span><span class="car-key">Mobil kamu</span></div>
+              <canvas data-diagram width="520" height="560" role="img" aria-label="Diagram mundur ke slot di sisi kiri."></canvas>
+              <div class="transport" aria-label="Kontrol animasi">
+                <button data-play type="button">Jeda</button>
+                <button data-replay type="button">Ulangi</button>
+                <label><span>Posisi animasi</span><input data-timeline type="range" min="0" max="100" value="0"></label>
+              </div>
+            </div>
+            <div class="instructions">
+              <ol data-steps aria-label="Pilih langkah"></ol>
+              <div class="note">Cek sekitar dan awasi ayunan moncong ke kanan saat mundur.</div>
+            </div>
+          </div>
+        </section>
+        <section id="parkir-mundur-kanan" class="lesson" aria-labelledby="bay-right-title">
+          <div class="lesson-heading">
+            <h2 id="bay-right-title">Parkir mundur dari kanan</h2>
+            <p>Mundur ke slot tegak lurus di sisi kanan.</p>
+          </div>
+          <div class="lesson-grid">
+            <div class="viewer">
+              <div class="viewer-heading"><span>Tampak atas</span><span class="car-key">Mobil kamu</span></div>
+              <canvas data-diagram width="520" height="560" role="img" aria-label="Diagram mundur ke slot di sisi kanan."></canvas>
+              <div class="transport" aria-label="Kontrol animasi">
+                <button data-play type="button">Jeda</button>
+                <button data-replay type="button">Ulangi</button>
+                <label><span>Posisi animasi</span><input data-timeline type="range" min="0" max="100" value="0"></label>
+              </div>
+            </div>
+            <div class="instructions">
+              <ol data-steps aria-label="Pilih langkah"></ol>
+              <div class="note">Cek sekitar dan awasi ayunan moncong ke kiri saat mundur.</div>
+            </div>
+          </div>
+        </section>
+        <section id="keluar-parkir-mundur" class="lesson" aria-labelledby="bay-exit-title">
+          <div class="lesson-heading">
+            <h2 id="bay-exit-title">Keluar dari parkir mundur</h2>
+            <p>Maju keluar dari slot tegak lurus, lalu belok ke arah yang dipilih.</p>
+          </div>
+          <div class="lesson-grid">
+            <div class="viewer">
+              <div class="viewer-heading"><span>Tampak atas</span><span class="car-key">Mobil kamu</span></div>
+              <canvas data-diagram width="520" height="600" role="img" aria-label="Diagram keluar dari slot tegak lurus."></canvas>
+              <div class="transport" aria-label="Kontrol animasi">
+                <button data-play type="button">Jeda</button>
+                <button data-replay type="button">Ulangi</button>
+                <label><span>Posisi animasi</span><input data-timeline type="range" min="0" max="100" value="0"></label>
+              </div>
+            </div>
+            <div class="instructions">
+              <div class="turn-choice">
+                <label for="bay-exit-turn">Arah keluar</label>
+                <select id="bay-exit-turn" data-exit-turn>
+                  <option value="left">Belok kiri</option>
+                  <option value="right">Belok kanan</option>
+                </select>
+              </div>
+              <ol data-steps aria-label="Pilih langkah"></ol>
+              <div class="note">Buritan boleh masih di slot saat mulai belok jika ruang ayunnya cukup. Kalau ragu, berhenti. Maju lurus sedikit lagi jika ada ruang.</div>
+            </div>
+          </div>
+        </section>
+        <section id="parkir-maju-kanan" class="lesson" aria-labelledby="forward-right-title">
+          <div class="lesson-heading">
+            <h2 id="forward-right-title">Parkir maju dari kanan</h2>
+            <p>Masuk dengan moncong dulu ke slot tegak lurus di kanan.</p>
+          </div>
+          <div class="lesson-grid">
+            <div class="viewer">
+              <div class="viewer-heading"><span>Tampak atas</span><span class="car-key">Mobil kamu</span></div>
+              <canvas data-diagram width="520" height="600" role="img" aria-label="Diagram parkir maju ke slot di sisi kanan."></canvas>
+              <div class="transport" aria-label="Kontrol animasi">
+                <button data-play type="button">Jeda</button>
+                <button data-replay type="button">Ulangi</button>
+                <label><span>Posisi animasi</span><input data-timeline type="range" min="0" max="100" value="0"></label>
+              </div>
+            </div>
+            <div class="instructions">
+              <ol data-steps aria-label="Pilih langkah"></ol>
+              <div class="note">Jarak 3,4 m adalah contoh di diagram. Mulai belok saat moncong dan roda belakang punya ruang.</div>
+            </div>
+          </div>
+        </section>
+        <section id="parkir-maju-kiri" class="lesson" aria-labelledby="forward-left-title">
+          <div class="lesson-heading">
+            <h2 id="forward-left-title">Parkir maju dari kiri</h2>
+            <p>Masuk dengan moncong dulu ke slot tegak lurus di kiri.</p>
+          </div>
+          <div class="lesson-grid">
+            <div class="viewer">
+              <div class="viewer-heading"><span>Tampak atas</span><span class="car-key">Mobil kamu</span></div>
+              <canvas data-diagram width="520" height="600" role="img" aria-label="Diagram parkir maju ke slot di sisi kiri."></canvas>
+              <div class="transport" aria-label="Kontrol animasi">
+                <button data-play type="button">Jeda</button>
+                <button data-replay type="button">Ulangi</button>
+                <label><span>Posisi animasi</span><input data-timeline type="range" min="0" max="100" value="0"></label>
+              </div>
+            </div>
+            <div class="instructions">
+              <ol data-steps aria-label="Pilih langkah"></ol>
+              <div class="note">Jarak 3,4 m adalah contoh di diagram. Mulai belok saat moncong dan roda belakang punya ruang.</div>
+            </div>
+          </div>
+        </section>
+        <section id="keluar-parkir-maju" class="lesson" aria-labelledby="forward-exit-title">
+          <div class="lesson-heading">
+            <h2 id="forward-exit-title">Keluar dari parkir maju</h2>
+            <p>Mundur dari slot tegak lurus. Pilih arah moncong saat mobil siap maju lagi.</p>
+          </div>
+          <div class="lesson-grid">
+            <div class="viewer">
+              <div class="viewer-heading"><span>Tampak atas</span><span class="car-key">Mobil kamu</span></div>
+              <canvas data-diagram width="520" height="600" role="img" aria-label="Diagram mundur keluar dari slot tegak lurus."></canvas>
+              <div class="transport" aria-label="Kontrol animasi">
+                <button data-play type="button">Jeda</button>
+                <button data-replay type="button">Ulangi</button>
+                <label><span>Posisi animasi</span><input data-timeline type="range" min="0" max="100" value="0"></label>
+              </div>
+            </div>
+            <div class="instructions">
+              <div class="turn-choice">
+                <label for="forward-exit-turn">Arah moncong</label>
+                <select id="forward-exit-turn" data-exit-turn>
+                  <option value="left">Ke kiri</option>
+                  <option value="right">Ke kanan</option>
+                </select>
+              </div>
+              <ol data-steps aria-label="Pilih langkah"></ol>
+              <div class="note">Kalau sudut depan belum bebas, berhenti atau mundur lurus sedikit lagi jika lorong aman.</div>
+            </div>
+          </div>
+        </section>
       </div>
-    </section>
+    </div>
   </main>
 </body>
 </html>
