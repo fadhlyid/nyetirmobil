@@ -70,11 +70,14 @@ function exitPose(index, t) {
   return { ...straight, y: straight.y - 55 * (t - 0.7) / 0.3 };
 }
 
-const baySteps = [
-  ["Sejajarkan spion kiri", "Sisakan jarak samping sekitar 0,5 m. Maju sampai spion kiri sejajar dengan lampu belakang kanan mobil di depan slot."],
-  ["Maju, setir mentok kanan", "Cek ruang di depan dan kanan. Maju pelan untuk membentuk sudut. Gunakan lampu merah mobil di belakang slot jika terlihat di spion kiri."],
-  ["Masuk R, setir ke kiri", "Cek kedua sisi dan belakang. Mundur pelan sampai sejajar dengan garis slot, lalu luruskan roda dan mundur sampai masuk."]
-];
+function baySteps(slotSide, aisleSide) {
+  return [
+    [`Sejajarkan spion ${slotSide}`, `Sisakan jarak samping sekitar 0,5 m. Maju sampai spion ${slotSide} sejajar dengan lampu belakang ${aisleSide} mobil di depan slot.`],
+    [`Maju, setir mentok ${aisleSide}`, `Cek ruang di depan dan ${aisleSide}. Maju pelan untuk membentuk sudut. Gunakan lampu merah mobil di belakang slot jika terlihat di spion ${slotSide}.`],
+    [`Masuk R, setir ke ${slotSide}`, "Cek kedua sisi dan belakang. Mundur pelan sampai sejajar dengan garis slot, lalu luruskan roda dan mundur sampai masuk."]
+  ];
+}
+
 const baySideGap = 17;
 const bayAlignY = 360;
 const bayRadius = 100;
@@ -119,7 +122,7 @@ function bayPose(index, t) {
 function setupLesson(section, { exiting = false, mirrored = false, bay = false } = {}) {
   const inside = mirrored ? "kiri" : "kanan";
   const outside = mirrored ? "kanan" : "kiri";
-  const steps = bay ? baySteps : exiting ? exitSteps(inside, outside) : parkingSteps(inside, outside);
+  const steps = bay ? baySteps(outside, inside) : exiting ? exitSteps(inside, outside) : parkingSteps(inside, outside);
   const pose = bay ? bayPose : exiting ? exitPose : parkingPose;
   const durations = bay ? [3100, 3400, 6500] : exiting ? [2400, 3900, 3500, 4400] : [4800, 4100, 3900, 6200];
   const canvas = section.querySelector("[data-diagram]");
@@ -253,8 +256,8 @@ function setupLesson(section, { exiting = false, mirrored = false, bay = false }
     const steering = Math.atan((axleOffset + 34) / bayRadius);
     const wheel = step === 1 ? steering : step === 2 && progress < bayStraightenAt ? -steering : 0;
     drawCar(x, y, current.angle, true, wheel);
-    const phase = step === 0 ? "Maju lurus" : step === 1 ? "Maju belok kanan"
-      : progress < bayStraightenAt ? "Mundur belok kiri" : "Luruskan roda dan mundur";
+    const phase = step === 0 ? "Maju lurus" : step === 1 ? `Maju belok ${inside}`
+      : progress < bayStraightenAt ? `Mundur belok ${outside}` : "Luruskan roda dan mundur";
     label(phase, 205, 74, "#ffcf85", 16);
 
     if (step < 2) {
@@ -277,7 +280,7 @@ function setupLesson(section, { exiting = false, mirrored = false, bay = false }
         }
       }
       marker(target.x, target.y);
-      if (step === 0) label("Lampu belakang kanan", 32, target.y + 21, "#ffcf85", 13);
+      if (step === 0) label(`Lampu belakang ${inside}`, 32, target.y + 21, "#ffcf85", 13);
       else label("Lampu belakang", target.x + 6, target.y - 17, "#ffcf85", 13);
     }
   }
@@ -446,3 +449,4 @@ setupLesson(document.querySelector("#keluar-parkir-paralel-kanan"), { exiting: t
 setupLesson(document.querySelector("#parkir-paralel-kiri"), { mirrored: true });
 setupLesson(document.querySelector("#keluar-parkir-paralel-kiri"), { exiting: true, mirrored: true });
 setupLesson(document.querySelector("#parkir-mundur-kiri"), { bay: true });
+setupLesson(document.querySelector("#parkir-mundur-kanan"), { bay: true, mirrored: true });
