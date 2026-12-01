@@ -70,12 +70,56 @@ function exitPose(index, t) {
   return { ...straight, y: straight.y - 55 * (t - 0.7) / 0.3 };
 }
 
-function setupLesson(section, { exiting = false, mirrored = false } = {}) {
+const baySteps = [
+  ["Sejajarkan spion kiri", "Maju lurus sampai spion kiri sejajar dengan lampu belakang kanan mobil yang sudah parkir. Berhenti."],
+  ["Maju, setir mentok kanan", "Cek ruang di depan dan kanan. Maju pelan sampai sudut kanan di mulut slot terlihat di spion kiri."],
+  ["Masuk R, setir ke kiri", "Cek kedua sisi dan belakang. Mundur pelan sampai sejajar dengan garis slot, lalu luruskan roda dan mundur sampai masuk."]
+];
+const bayLaneX = 250;
+const bayAlignY = 360;
+const bayRadius = 100;
+const bayTurn = 0.38;
+const bayStraightenAt = 0.68;
+const bayMouthX = 165;
+const bayCarX = 95;
+const bayLineY = bayAlignY - axleOffset - 20;
+const bayNeighborY = bayLineY - 20;
+
+function bayForward(t) {
+  const angle = -bayTurn * t;
+  return {
+    x: bayLaneX + bayRadius * (1 - Math.cos(angle)),
+    y: bayAlignY + bayRadius * Math.sin(angle),
+    angle
+  };
+}
+
+const bayTurnEnd = bayForward(1);
+const bayAlignedX = bayTurnEnd.x - bayRadius * Math.cos(bayTurnEnd.angle);
+const bayCenterY = bayTurnEnd.y + bayRadius * (Math.sin(bayTurnEnd.angle) + 1);
+const bayHalfWidth = 45;
+
+function bayPose(index, t) {
+  if (index === 0) return { x: bayLaneX, y: bayAlignY + 92 * (1 - t), angle: 0 };
+  if (index === 1) return bayForward(t);
+  if (t >= bayStraightenAt) {
+    const progress = (t - bayStraightenAt) / (1 - bayStraightenAt);
+    return { x: bayAlignedX + (bayCarX - axleOffset - bayAlignedX) * progress, y: bayCenterY, angle: -Math.PI / 2 };
+  }
+  const angle = bayTurnEnd.angle + (-Math.PI / 2 - bayTurnEnd.angle) * t / bayStraightenAt;
+  return {
+    x: bayTurnEnd.x + bayRadius * (Math.cos(angle) - Math.cos(bayTurnEnd.angle)),
+    y: bayTurnEnd.y + bayRadius * (Math.sin(bayTurnEnd.angle) - Math.sin(angle)),
+    angle
+  };
+}
+
+function setupLesson(section, { exiting = false, mirrored = false, bay = false } = {}) {
   const inside = mirrored ? "kiri" : "kanan";
   const outside = mirrored ? "kanan" : "kiri";
-  const steps = exiting ? exitSteps(inside, outside) : parkingSteps(inside, outside);
-  const pose = exiting ? exitPose : parkingPose;
-  const durations = exiting ? [2400, 3900, 3500, 4400] : [4800, 4100, 3900, 6200];
+  const steps = bay ? baySteps : exiting ? exitSteps(inside, outside) : parkingSteps(inside, outside);
+  const pose = bay ? bayPose : exiting ? exitPose : parkingPose;
+  const durations = bay ? [3100, 3400, 6500] : exiting ? [2400, 3900, 3500, 4400] : [4800, 4100, 3900, 6200];
   const canvas = section.querySelector("[data-diagram]");
   const ctx = canvas.getContext("2d");
   const play = section.querySelector("[data-play]");
@@ -171,10 +215,67 @@ function setupLesson(section, { exiting = false, mirrored = false } = {}) {
     };
   }
 
+  function drawTrail() {
+    ctx.strokeStyle = "#b2cc83";
+    ctx.setLineDash([4, 6]);
+    ctx.beginPath();
+    for (let i = 0; i <= 40; i++) {
+      const point = pose(step, i / 40);
+      if (i === 0) ctx.moveTo(point.x, point.y);
+      else ctx.lineTo(point.x, point.y);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  function drawBay(progress) {
+    const top = bayCenterY - bayHalfWidth;
+    const bottom = bayCenterY + bayHalfWidth;
+    ctx.fillStyle = "#354f44";
+    ctx.fillRect(26, 0, bayMouthX - 26, canvas.height);
+    ctx.lineWidth = 2;
+    line(26, 0, 26, canvas.height, "#8ba494");
+    for (const y of [top - 102, top, bottom, bottom + 102]) {
+      line(26, y, bayMouthX, y, "#b4c7ba");
+    }
+    line(bayMouthX, top, bayMouthX, bottom, "#809784", [5, 6]);
+    if (step < 2) label("Slot kosong", 46, bayCenterY + 5);
+    label("↑  Arah maju awal", 205, 38);
+    drawTrail();
+    drawCar(bayCarX, bayNeighborY, -Math.PI / 2);
+    drawCar(bayCarX, bayCenterY + 96, -Math.PI / 2);
+
+    const current = pose(step, progress);
+    const x = current.x - axleOffset * Math.sin(current.angle);
+    const y = current.y - axleOffset * Math.cos(current.angle);
+    const steering = Math.atan((axleOffset + 34) / bayRadius);
+    const wheel = step === 1 ? steering : step === 2 && progress < bayStraightenAt ? -steering : 0;
+    drawCar(x, y, current.angle, true, wheel);
+    const phase = step === 0 ? "Maju lurus" : step === 1 ? "Maju belok kanan"
+      : progress < bayStraightenAt ? "Mundur belok kiri" : "Luruskan roda dan mundur";
+    label(phase, 205, 74, "#ffcf85", 16);
+
+    if (step < 2) {
+      const target = step === 0 ? { x: bayCarX - 54, y: bayLineY } : { x: bayMouthX, y: top };
+      if (progress >= 0.98) {
+        const mirror = mirrorPosition(x, y, current.angle, -1);
+        line(mirror.x, mirror.y, target.x, target.y, "#ffcf85", [6, 5]);
+        marker(mirror.x, mirror.y);
+      }
+      marker(target.x, target.y);
+      if (step === 0) label("Lampu belakang kanan", 32, target.y + 21, "#ffcf85", 13);
+      else label("Sudut kanan slot", target.x + 13, target.y + 15, "#ffcf85", 13);
+    }
+  }
+
   function draw(progress) {
     ctx.setTransform(mirrored ? -1 : 1, 0, 0, 1, mirrored ? canvas.width : 0, 0);
     ctx.fillStyle = "#2c453c";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (bay) {
+      drawBay(progress);
+      return;
+    }
     ctx.fillStyle = "#354f44";
     ctx.fillRect(468, 0, 52, canvas.height);
     ctx.lineWidth = 2;
@@ -199,16 +300,7 @@ function setupLesson(section, { exiting = false, mirrored = false } = {}) {
     const current = pose(step, progress);
     const x = current.x - axleOffset * Math.sin(current.angle);
     const y = current.y - axleOffset * Math.cos(current.angle);
-    ctx.strokeStyle = "#b2cc83";
-    ctx.setLineDash([4, 6]);
-    ctx.beginPath();
-    for (let i = 0; i <= 40; i++) {
-      const point = pose(step, i / 40);
-      if (i === 0) ctx.moveTo(point.x, point.y);
-      else ctx.lineTo(point.x, point.y);
-    }
-    ctx.stroke();
-    ctx.setLineDash([]);
+    drawTrail();
     if (!exiting && step === 0) line(carX - 46, spaceTop, parkX + 34, spaceTop, "#ffcf85", [5, 6]);
     drawCar(parkX, frontCarY, 0);
     drawCar(parkX, rearCarY, 0);
@@ -339,3 +431,4 @@ setupLesson(document.querySelector("#parkir-paralel-kanan"));
 setupLesson(document.querySelector("#keluar-parkir-paralel-kanan"), { exiting: true });
 setupLesson(document.querySelector("#parkir-paralel-kiri"), { mirrored: true });
 setupLesson(document.querySelector("#keluar-parkir-paralel-kiri"), { exiting: true, mirrored: true });
+setupLesson(document.querySelector("#parkir-mundur-kiri"), { bay: true });
