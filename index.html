@@ -56,6 +56,13 @@
             <h2>Koreksi parkir</h2>
             <a href="#koreksi-posisi-parkir">Rapikan posisi</a>
           </div>
+          <div class="nav-group">
+            <h2>Situasi sehari-hari</h2>
+            <a href="#keluar-parkir-pandangan-tertutup">Pandangan tertutup</a>
+            <a href="#parkir-lorong-sempit">Lorong sempit</a>
+            <a href="#masuk-garasi-sempit">Garasi sempit</a>
+            <a href="#parkir-tanjakan-turunan">Tanjakan dan turunan</a>
+          </div>
         </nav>
       </aside>
       <div class="lesson-stage">
@@ -385,6 +392,99 @@
             <div class="instructions">
               <ol data-steps aria-label="Pilih langkah"></ol>
               <div class="note">Jika jarak meragukan, berhenti. Minta bantuan pemandu bila perlu.</div>
+            </div>
+          </div>
+        </section>
+        <section id="keluar-parkir-pandangan-tertutup" class="lesson" aria-labelledby="keluar-parkir-pandangan-tertutup-title">
+          <div class="lesson-heading">
+            <h2 id="keluar-parkir-pandangan-tertutup-title">Keluar saat pandangan tertutup</h2>
+            <p>Mundur dari slot saat mobil besar di sebelah menutupi pandangan ke lorong.</p>
+          </div>
+          <div class="lesson-grid">
+            <div class="viewer">
+              <div class="viewer-heading"><span>Tampak atas</span><span class="car-key">Mobil kamu</span></div>
+              <canvas data-diagram width="520" height="600" role="img" aria-label="Diagram keluar saat pandangan tertutup."></canvas>
+              <div class="transport" aria-label="Kontrol animasi">
+                <button data-play type="button">Jeda</button>
+                <button data-replay type="button">Ulangi</button>
+                <label><span>Posisi animasi</span><input data-timeline type="range" min="0" max="100" value="0"></label>
+              </div>
+            </div>
+            <div class="instructions">
+              <ol data-steps aria-label="Pilih langkah"></ol>
+              <div class="note">Kalau tetap tidak bisa melihat lorong dengan aman, berhenti dan minta bantuan pemandu.</div>
+            </div>
+          </div>
+        </section>
+        <section id="parkir-lorong-sempit" class="lesson" aria-labelledby="parkir-lorong-sempit-title">
+          <div class="lesson-heading">
+            <h2 id="parkir-lorong-sempit-title">Parkir di lorong sempit</h2>
+            <p>Koreksi sudut saat satu belokan lebar tidak cukup.</p>
+          </div>
+          <div class="lesson-grid">
+            <div class="viewer">
+              <div class="viewer-heading"><span>Tampak atas</span><span class="car-key">Mobil kamu</span></div>
+              <canvas data-diagram width="520" height="600" role="img" aria-label="Diagram parkir di lorong sempit."></canvas>
+              <div class="transport" aria-label="Kontrol animasi">
+                <button data-play type="button">Jeda</button>
+                <button data-replay type="button">Ulangi</button>
+                <label><span>Posisi animasi</span><input data-timeline type="range" min="0" max="100" value="0"></label>
+              </div>
+            </div>
+            <div class="instructions">
+              <ol data-steps aria-label="Pilih langkah"></ol>
+              <div class="note">Kalau ruang tetap kurang, pilih slot lain.</div>
+            </div>
+          </div>
+        </section>
+        <section id="masuk-garasi-sempit" class="lesson" aria-labelledby="masuk-garasi-sempit-title">
+          <div class="lesson-heading">
+            <h2 id="masuk-garasi-sempit-title">Masuk garasi sempit</h2>
+            <p>Sejajarkan mobil dan lewati dua pilar dengan roda lurus.</p>
+          </div>
+          <div class="lesson-grid">
+            <div class="viewer">
+              <div class="viewer-heading"><span>Tampak atas</span><span class="car-key">Mobil kamu</span></div>
+              <canvas data-diagram width="520" height="600" role="img" aria-label="Diagram masuk garasi sempit."></canvas>
+              <div class="transport" aria-label="Kontrol animasi">
+                <button data-play type="button">Jeda</button>
+                <button data-replay type="button">Ulangi</button>
+                <label><span>Posisi animasi</span><input data-timeline type="range" min="0" max="100" value="0"></label>
+              </div>
+            </div>
+            <div class="instructions">
+              <ol data-steps aria-label="Pilih langkah"></ol>
+              <div class="note">Kalau jarak belum jelas, berhenti dan periksa.</div>
+            </div>
+          </div>
+        </section>
+        <section id="parkir-tanjakan-turunan" class="lesson" aria-labelledby="parkir-tanjakan-turunan-title">
+          <div class="lesson-heading">
+            <h2 id="parkir-tanjakan-turunan-title">Parkir di tanjakan dan turunan</h2>
+            <p>Pilih kemiringan dan kondisi tepi jalan untuk melihat arah roda depan.</p>
+          </div>
+          <div class="lesson-grid">
+            <div class="viewer">
+              <div class="viewer-heading"><span>Tampak atas</span><span class="car-key">Mobil kamu</span></div>
+              <canvas data-diagram width="520" height="600" role="img" aria-label="Diagram parkir di tanjakan dan turunan."></canvas>
+              <div class="transport" aria-label="Kontrol animasi">
+                <button data-play type="button">Jeda</button>
+                <button data-replay type="button">Ulangi</button>
+                <label><span>Posisi animasi</span><input data-timeline type="range" min="0" max="100" value="0"></label>
+              </div>
+            </div>
+            <div class="instructions">
+              <div class="turn-choice">
+                <label for="slope-choice">Kondisi jalan</label>
+                <select id="slope-choice" data-slope-choice>
+                  <option value="up-curb">Tanjakan · ada trotoar</option>
+                  <option value="down-curb">Turunan · ada trotoar</option>
+                  <option value="up-open">Tanjakan · tanpa trotoar</option>
+                  <option value="down-open">Turunan · tanpa trotoar</option>
+                </select>
+              </div>
+              <ol data-steps aria-label="Pilih langkah"></ol>
+              <div class="note">Contoh ini memakai sisi kiri jalan. Ikuti rambu dan petunjuk kendaraanmu.</div>
             </div>
           </div>
         </section>
