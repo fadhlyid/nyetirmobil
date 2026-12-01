@@ -180,15 +180,40 @@ function forwardBayPose(index, t) {
   };
 }
 
-function setupLesson(section, { exiting = false, mirrored = false, bay = false, forwardBay = false } = {}) {
+function forwardBayExitSteps(noseLeft) {
+  const noseSide = noseLeft ? "kiri" : "kanan";
+  const steeringSide = noseLeft ? "kanan" : "kiri";
+  return [
+    ["Masuk R, mundur lurus", "Cek lorong di kedua arah, spion, dan titik buta. Mundur pelan."],
+    [`Mundur dengan setir ke ${steeringSide}`, `Mulai putar setir saat moncong punya ruang. Awasi sudut depan ${noseSide} saat moncong mengayun ke ${noseSide}.`],
+    ["Luruskan roda, lalu maju", "Saat sejajar dengan lorong, berhenti dan luruskan roda. Pindah ke gigi maju dan jalan saat aman."]
+  ];
+}
+
+const forwardBayExitPause = 0.26;
+
+function forwardBayExitPose(index, t, noseLeft) {
+  if (index === 0) return forwardBayPose(2, 1 - t);
+  const pose = forwardBayPose(1, index === 1 ? 1 - t : 0);
+  if (index === 2) {
+    pose.y -= 32 * Math.max(0, (t - forwardBayExitPause) / (1 - forwardBayExitPause));
+  }
+  if (!noseLeft) return pose;
+  const centerY = bayCenterY + forwardBayShiftY;
+  return { x: pose.x, y: 2 * centerY - pose.y, angle: Math.PI - pose.angle };
+}
+
+function setupLesson(section, { exiting = false, mirrored = false, bay = false, forwardBay = false, forwardBayExit = false } = {}) {
   const inside = mirrored ? "kiri" : "kanan";
   const outside = mirrored ? "kanan" : "kiri";
   const turnChoice = section.querySelector("[data-exit-turn]");
   const turnLeft = () => turnChoice.value === "left";
-  const stepsForLesson = () => turnChoice ? bayExitSteps(turnLeft()) : forwardBay ? forwardBaySteps(outside) : bay ? baySteps(outside, inside) : exiting ? exitSteps(inside, outside) : parkingSteps(inside, outside);
+  const directionSteps = forwardBayExit ? forwardBayExitSteps : bayExitSteps;
+  const directionPose = forwardBayExit ? forwardBayExitPose : bayExitPose;
+  const stepsForLesson = () => turnChoice ? directionSteps(turnLeft()) : forwardBay ? forwardBaySteps(outside) : bay ? baySteps(outside, inside) : exiting ? exitSteps(inside, outside) : parkingSteps(inside, outside);
   let steps = stepsForLesson();
-  const pose = turnChoice ? (step, t) => bayExitPose(step, t, turnLeft()) : forwardBay ? forwardBayPose : bay ? bayPose : exiting ? exitPose : parkingPose;
-  const durations = turnChoice ? [4200, 4200, 2200] : forwardBay ? [2700, 4800, 3500] : bay ? [3100, 3400, 6500] : exiting ? [2400, 3900, 3500, 4400] : [4800, 4100, 3900, 6200];
+  const pose = turnChoice ? (step, t) => directionPose(step, t, turnLeft()) : forwardBay ? forwardBayPose : bay ? bayPose : exiting ? exitPose : parkingPose;
+  const durations = turnChoice ? (forwardBayExit ? [3500, 4800, 3100] : [4200, 4200, 2200]) : forwardBay ? [2700, 4800, 3500] : bay ? [3100, 3400, 6500] : exiting ? [2400, 3900, 3500, 4400] : [4800, 4100, 3900, 6200];
   const canvas = section.querySelector("[data-diagram]");
   const ctx = canvas.getContext("2d");
   const play = section.querySelector("[data-play]");
@@ -340,6 +365,26 @@ function setupLesson(section, { exiting = false, mirrored = false, bay = false, 
     }
   }
 
+  function drawForwardBayExit(progress) {
+    drawBayScene(forwardBayShiftY);
+    drawTrail();
+    const current = pose(step, progress);
+    const sine = Math.sin(current.angle);
+    const cosine = Math.cos(current.angle);
+    const x = current.x - axleOffset * sine;
+    const y = current.y - axleOffset * cosine;
+    const noseLeft = turnLeft();
+    const steering = Math.atan((axleOffset + 34) / forwardBayRadius);
+    drawCar(x, y, current.angle, true, step === 1 ? (noseLeft ? steering : -steering) : 0);
+    const phase = step === 2 && progress < forwardBayExitPause ? "Berhenti dan luruskan roda" : steps[step][0];
+    label(phase, 179, 48, "#ffcf85", 16);
+    if (step === 1) {
+      const side = noseLeft ? -bodyHalfWidth : bodyHalfWidth;
+      marker(x + side * cosine - bumperOffset * sine, y - side * sine - bumperOffset * cosine);
+      label(noseLeft ? "Awasi depan kiri" : "Awasi depan kanan", 179, 75, "#ffcf85");
+    }
+  }
+
   function drawForwardBay(progress) {
     drawBayScene(forwardBayShiftY);
     drawTrail();
@@ -425,6 +470,10 @@ function setupLesson(section, { exiting = false, mirrored = false, bay = false, 
     ctx.setTransform(mirrored ? -1 : 1, 0, 0, 1, mirrored ? canvas.width : 0, 0);
     ctx.fillStyle = "#2c453c";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (forwardBayExit) {
+      drawForwardBayExit(progress);
+      return;
+    }
     if (turnChoice) {
       drawBayExit(progress);
       return;
@@ -609,3 +658,4 @@ setupLesson(document.querySelector("#parkir-mundur-kanan"), { bay: true, mirrore
 setupLesson(document.querySelector("#keluar-parkir-mundur"));
 setupLesson(document.querySelector("#parkir-maju-kanan"), { forwardBay: true, mirrored: true });
 setupLesson(document.querySelector("#parkir-maju-kiri"), { forwardBay: true });
+setupLesson(document.querySelector("#keluar-parkir-maju"), { forwardBayExit: true });

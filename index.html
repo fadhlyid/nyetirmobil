@@ -21,6 +21,7 @@
         <a href="#keluar-parkir-mundur">Keluar parkir mundur</a>
         <a href="#parkir-maju-kanan">Parkir maju kanan</a>
         <a href="#parkir-maju-kiri">Parkir maju kiri</a>
+        <a href="#keluar-parkir-maju">Keluar parkir maju</a>
       </nav>
     </div>
   </header>
@@ -222,6 +223,34 @@
         <div class="instructions">
           <ol data-steps aria-label="Pilih langkah"></ol>
           <div class="note">Jarak 3,4 m adalah contoh di diagram. Mulai belok saat moncong dan roda belakang punya ruang.</div>
+        </div>
+      </div>
+    </section>
+    <section id="keluar-parkir-maju" class="lesson" aria-labelledby="forward-exit-title">
+      <div class="lesson-heading">
+        <h2 id="forward-exit-title">Keluar dari parkir maju</h2>
+        <p>Mundur dari slot tegak lurus. Pilih arah moncong saat mobil siap maju lagi.</p>
+      </div>
+      <div class="lesson-grid">
+        <div class="viewer">
+          <div class="viewer-heading"><span>Tampak atas</span><span class="car-key">Mobil kamu</span></div>
+          <canvas data-diagram width="520" height="600" role="img" aria-label="Diagram mundur keluar dari slot tegak lurus."></canvas>
+          <div class="transport" aria-label="Kontrol animasi">
+            <button data-play type="button">Jeda</button>
+            <button data-replay type="button">Ulangi</button>
+            <label><span>Posisi animasi</span><input data-timeline type="range" min="0" max="100" value="0"></label>
+          </div>
+        </div>
+        <div class="instructions">
+          <div class="turn-choice">
+            <label for="forward-exit-turn">Arah moncong</label>
+            <select id="forward-exit-turn" data-exit-turn>
+              <option value="left">Ke kiri</option>
+              <option value="right">Ke kanan</option>
+            </select>
+          </div>
+          <ol data-steps aria-label="Pilih langkah"></ol>
+          <div class="note">Kalau sudut depan belum bebas, berhenti atau mundur lurus sedikit lagi jika lorong aman.</div>
         </div>
       </div>
     </section>
