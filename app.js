@@ -1,9 +1,12 @@
-const parkingSteps = [
-  ["Maju dan sejajarkan bumper belakang", "Dari dekat mobil belakang, maju lurus di samping ruang parkir. Saat sejajar dengan mobil depan, sisakan jarak samping sekitar 0,5 m sesuai patokan latihan. Berhenti saat bumper belakang mobilmu sejajar dengan bumper belakang mobil yang parkir di depan."],
-  ["Masuk R, setir mentok kanan", "Cek spion, titik buta, dan sekitar mobil sebelum mundur pelan. Buritan masuk ke kanan dan moncong mengayun ke kiri. Berhenti saat ujung lampu kanan mobil belakang terlihat di spion sesuai patokan instruktur."],
-  ["Luruskan roda, mundur serong", "Mundur sampai spion kanan segaris secara diagonal dengan lampu belakang kiri mobil depan. Cek ruang di sudut depan kanan sebelum belok."],
-  ["Putar setir ke kiri, lalu rapikan posisi", "Mundur pelan sampai sejajar sambil cek jarak ke mobil belakang. Berhenti, luruskan roda, lalu maju sedikit jika masih terlalu dekat ke belakang. Sisakan ruang di kedua ujung."]
-];
+function parkingSteps(inside, outside) {
+  return [
+    ["Maju dan sejajarkan bumper belakang", "Dari dekat mobil belakang, maju lurus di samping ruang parkir. Saat sejajar dengan mobil depan, sisakan jarak samping sekitar 0,5 m sesuai patokan latihan. Berhenti saat bumper belakang mobilmu sejajar dengan bumper belakang mobil yang parkir di depan."],
+    [`Masuk R, setir mentok ${inside}`, `Cek spion, titik buta, dan sekitar mobil sebelum mundur pelan. Buritan masuk ke ${inside} dan moncong mengayun ke ${outside}. Berhenti saat ujung lampu ${inside} mobil belakang terlihat di spion sesuai patokan instruktur.`],
+    ["Luruskan roda, mundur serong", `Mundur sampai spion ${inside} segaris secara diagonal dengan lampu belakang ${outside} mobil depan. Cek ruang di sudut depan ${inside} sebelum belok.`],
+    [`Putar setir ke ${outside}, lalu rapikan posisi`, "Mundur pelan sampai sejajar sambil cek jarak ke mobil belakang. Berhenti, luruskan roda, lalu maju sedikit jika masih terlalu dekat ke belakang. Sisakan ruang di kedua ujung."]
+  ];
+}
+
 const exitSteps = [
   ["Beri ruang di depan", "Cek spion dan sekitar mobil. Jika perlu ruang tambahan di depan, mundur lurus sedikit sambil menjaga jarak dari mobil belakang, lalu berhenti."],
   ["Cek lajur, lalu maju ke kiri", "Nyalakan sein kiri. Cek spion kiri, titik buta, dan lalu lintas. Saat lajur kosong, putar setir ke kiri dan maju pelan. Awasi sudut depan kanan mobilmu."],
@@ -65,8 +68,8 @@ function exitPose(index, t) {
   return { ...straight, y: straight.y - 55 * (t - 0.7) / 0.3 };
 }
 
-function setupLesson(section, exiting) {
-  const steps = exiting ? exitSteps : parkingSteps;
+function setupLesson(section, { exiting = false, mirrored = false } = {}) {
+  const steps = exiting ? exitSteps : parkingSteps(mirrored ? "kiri" : "kanan", mirrored ? "kanan" : "kiri");
   const pose = exiting ? exitPose : parkingPose;
   const durations = exiting ? [2400, 3900, 3500, 4400] : [4800, 4100, 3900, 6200];
   const canvas = section.querySelector("[data-diagram]");
@@ -75,8 +78,8 @@ function setupLesson(section, exiting) {
   const replay = section.querySelector("[data-replay]");
   const timeline = section.querySelector("[data-timeline]");
   const buttons = section.querySelector("[data-steps]");
-  const mirrorControl = section.querySelector("#mirror-control");
-  const mirrorSide = section.querySelector("#mirror-side");
+  const mirrorControl = section.querySelector("[data-mirror-control]");
+  const mirrorSide = section.querySelector("[data-mirror-side]");
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const lime = "#dcf477";
   let step = 0;
@@ -104,6 +107,15 @@ function setupLesson(section, exiting) {
   function label(message, x, y, color = "#d1ded6", size = 14) {
     ctx.fillStyle = color;
     ctx.font = `600 ${size}px system-ui`;
+    if (mirrored) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(-1, 1);
+      ctx.textAlign = "right";
+      ctx.fillText(message, 0, 0);
+      ctx.restore();
+      return;
+    }
     ctx.fillText(message, x, y);
   }
 
@@ -132,9 +144,10 @@ function setupLesson(section, exiting) {
       ctx.strokeStyle = "#233c31";
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(13, -20, 5, 0, Math.PI * 2);
+      const driverX = mirrored ? -13 : 13;
+      ctx.arc(driverX, -20, 5, 0, Math.PI * 2);
       ctx.stroke();
-      line(8, -20, 18, -20, "#233c31");
+      line(driverX - 5, -20, driverX + 5, -20, "#233c31");
       label("↑", -6, 12, "#233c31", 15);
     }
     ctx.restore();
@@ -157,6 +170,7 @@ function setupLesson(section, exiting) {
   }
 
   function draw(progress) {
+    ctx.setTransform(mirrored ? -1 : 1, 0, 0, 1, mirrored ? canvas.width : 0, 0);
     ctx.fillStyle = "#2c453c";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = "#354f44";
@@ -238,7 +252,7 @@ function setupLesson(section, exiting) {
       const rearReference = step === 1;
       const lampX = parkX + (rearReference ? 20 : -20);
       const lampY = rearReference ? rearCarY - 55 : frontCarY + 54;
-      const side = rearReference ? Number(mirrorSide.value) : 1;
+      const side = rearReference ? Number(mirrorSide.value) * (mirrored ? -1 : 1) : 1;
       const mirror = mirrorPosition(x, y, current.angle, side);
       if (!rearReference || progress >= 0.98) {
         ctx.lineWidth = 2.5;
@@ -247,7 +261,7 @@ function setupLesson(section, exiting) {
       }
       marker(lampX, lampY);
       if (rearReference) {
-        label("Lampu kanan", 244, lampY + 4, "#ffcf85");
+        label(mirrored ? "Lampu kiri" : "Lampu kanan", 244, lampY + 4, "#ffcf85");
         line(342, lampY, lampX - 11, lampY, "#ffcf85");
       }
     }
@@ -322,5 +336,6 @@ function setupLesson(section, exiting) {
   requestAnimationFrame(animate);
 }
 
-setupLesson(document.querySelector("#parkir-paralel-kanan"), false);
-setupLesson(document.querySelector("#keluar-parkir-paralel-kanan"), true);
+setupLesson(document.querySelector("#parkir-paralel-kanan"));
+setupLesson(document.querySelector("#keluar-parkir-paralel-kanan"), { exiting: true });
+setupLesson(document.querySelector("#parkir-paralel-kiri"), { mirrored: true });
