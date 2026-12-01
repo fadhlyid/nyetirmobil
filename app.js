@@ -1,7 +1,7 @@
 function parkingSteps(inside, outside) {
   return [
     ["Maju dan sejajarkan bumper belakang", "Dari dekat mobil belakang, maju lurus di samping ruang parkir. Saat sejajar dengan mobil depan, sisakan jarak samping sekitar 0,5 m sesuai patokan latihan. Berhenti saat bumper belakang mobilmu sejajar dengan bumper belakang mobil yang parkir di depan."],
-    [`Masuk R, setir mentok ${inside}`, `Cek spion, titik buta, dan sekitar mobil sebelum mundur pelan. Buritan masuk ke ${inside} dan moncong mengayun ke ${outside}. Berhenti saat ujung lampu ${inside} mobil belakang terlihat di spion sesuai patokan instruktur.`],
+    [`Masuk R, setir mentok ${inside}`, `Cek spion, titik buta, dan sekitar mobil sebelum mundur pelan. Buritan masuk ke ${inside} dan moncong mengayun ke ${outside}. Berhenti saat ujung lampu ${inside} mobil belakang terlihat sesuai patokan instruktur. Di akhir animasi, garis diagonal menghubungkan spion ${outside} ke lampu itu.`],
     ["Luruskan roda, mundur serong", `Mundur sampai spion ${inside} segaris secara diagonal dengan lampu belakang ${outside} mobil depan. Cek ruang di sudut depan ${inside} sebelum belok.`],
     [`Putar setir ke ${outside}, lalu rapikan posisi`, "Mundur pelan sampai sejajar sambil cek jarak ke mobil belakang. Berhenti, luruskan roda, lalu maju sedikit jika masih terlalu dekat ke belakang. Sisakan ruang di kedua ujung."]
   ];
@@ -82,8 +82,6 @@ function setupLesson(section, { exiting = false, mirrored = false } = {}) {
   const replay = section.querySelector("[data-replay]");
   const timeline = section.querySelector("[data-timeline]");
   const buttons = section.querySelector("[data-steps]");
-  const mirrorControl = section.querySelector("[data-mirror-control]");
-  const mirrorSide = section.querySelector("[data-mirror-side]");
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const lime = "#dcf477";
   let step = 0;
@@ -256,8 +254,7 @@ function setupLesson(section, { exiting = false, mirrored = false } = {}) {
       const rearReference = step === 1;
       const lampX = parkX + (rearReference ? 20 : -20);
       const lampY = rearReference ? rearCarY - 55 : frontCarY + 54;
-      const side = rearReference ? Number(mirrorSide.value) * (mirrored ? -1 : 1) : 1;
-      const mirror = mirrorPosition(x, y, current.angle, side);
+      const mirror = mirrorPosition(x, y, current.angle, rearReference ? -1 : 1);
       if (!rearReference || progress >= 0.98) {
         ctx.lineWidth = 2.5;
         line(mirror.x, mirror.y, lampX, lampY, "#ffcf85", [6, 5]);
@@ -288,7 +285,6 @@ function setupLesson(section, { exiting = false, mirrored = false } = {}) {
   });
 
   function updateControls() {
-    if (mirrorControl) mirrorControl.hidden = step !== 1;
     play.textContent = playing ? "Jeda" : "Putar";
     buttons.querySelectorAll("button").forEach((button, index) => {
       button.setAttribute("aria-pressed", String(index === step));
@@ -312,7 +308,6 @@ function setupLesson(section, { exiting = false, mirrored = false } = {}) {
     updateControls();
     render();
   });
-  mirrorSide?.addEventListener("change", render);
   timeline.addEventListener("input", () => {
     elapsed = Number(timeline.value) / 100 * durations[step];
     playing = false;
