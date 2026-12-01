@@ -128,8 +128,8 @@ function bayExitSteps(turnLeft) {
   const turnSide = turnLeft ? "kiri" : "kanan";
   const outerSide = turnLeft ? "kanan" : "kiri";
   return [
-    [`Sejajarkan spion ${turnSide} dengan lampu depan`, "Cek lorong, lalu maju lurus sampai spion sejajar dengan lampu depan mobil sebelah."],
-    [`Belok ${turnSide} pelan`, `Belok saat lorong aman dan kedua sisi cukup bebas. Awasi sudut belakang ${outerSide} saat buritan mengayun.`],
+    [`Sejajarkan spion ${turnSide} dengan lampu depan`, "Cek lorong, lalu maju lurus pelan. Gunakan lampu depan mobil di sisi belokan sebagai acuan."],
+    [`Belok ${turnSide} pelan`, `Beri sein ${turnSide}. Belok saat lorong dan kedua sisi aman. Awasi sudut belakang ${outerSide}.`],
     ["Luruskan roda di lorong", "Saat mobil sejajar dengan lorong, luruskan roda dan lanjut maju."]
   ];
 }
