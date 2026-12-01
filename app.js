@@ -1,9 +1,9 @@
 function parkingSteps(inside, outside) {
   return [
-    ["Maju dan sejajarkan bumper belakang", "Dari dekat mobil belakang, maju lurus di samping ruang parkir. Saat sejajar dengan mobil depan, sisakan jarak samping sekitar 0,5 m sesuai patokan latihan. Berhenti saat bumper belakang mobilmu sejajar dengan bumper belakang mobil yang parkir di depan."],
-    [`Masuk R, setir mentok ${inside}`, `Cek spion, titik buta, dan sekitar mobil sebelum mundur pelan. Buritan masuk ke ${inside} dan moncong mengayun ke ${outside}. Berhenti saat ujung lampu ${inside} mobil belakang terlihat sesuai patokan instruktur. Di akhir animasi, garis diagonal menghubungkan spion ${outside} ke lampu itu.`],
-    ["Luruskan roda, mundur serong", `Mundur sampai spion ${inside} segaris secara diagonal dengan lampu belakang ${outside} mobil depan. Cek ruang di sudut depan ${inside} sebelum belok.`],
-    [`Putar setir ke ${outside}, lalu rapikan posisi`, "Mundur pelan sampai sejajar sambil cek jarak ke mobil belakang. Berhenti, luruskan roda, lalu maju sedikit jika masih terlalu dekat ke belakang. Sisakan ruang di kedua ujung."]
+    ["Maju dan sejajarkan bumper belakang", "Maju sampai bumper belakang sejajar dengan mobil depan. Sisakan jarak samping sekitar 0,5 m."],
+    [`Masuk R, setir mentok ${inside}`, `Cek spion dan titik buta. Mundur pelan sampai ujung lampu ${inside} mobil belakang terlihat di spion ${outside}.`],
+    ["Luruskan roda, mundur serong", `Sejajarkan spion ${inside} secara diagonal dengan lampu belakang ${outside} mobil depan. Cek jarak sudut depan ${inside} sebelum belok.`],
+    [`Putar setir ke ${outside}, lalu rapikan posisi`, "Mundur pelan sampai sejajar. Berhenti, luruskan roda, lalu maju sedikit bila perlu agar ada ruang di depan dan belakang."]
   ];
 }
 
