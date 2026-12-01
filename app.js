@@ -71,17 +71,18 @@ function exitPose(index, t) {
 }
 
 const baySteps = [
-  ["Sejajarkan spion kiri", "Maju lurus sampai spion kiri sejajar dengan lampu belakang kanan mobil yang sudah parkir. Berhenti."],
-  ["Maju, setir mentok kanan", "Cek ruang di depan dan kanan. Maju pelan sampai sudut kanan di mulut slot terlihat di spion kiri."],
+  ["Sejajarkan spion kiri", "Sisakan jarak samping sekitar 0,5 m. Maju sampai spion kiri sejajar dengan lampu belakang kanan mobil di depan slot."],
+  ["Maju, setir mentok kanan", "Cek ruang di depan dan kanan. Maju pelan sampai lampu belakang mobil di belakang slot terlihat di spion kiri, lalu berhenti."],
   ["Masuk R, setir ke kiri", "Cek kedua sisi dan belakang. Mundur pelan sampai sejajar dengan garis slot, lalu luruskan roda dan mundur sampai masuk."]
 ];
-const bayLaneX = 250;
+const baySideGap = 17;
 const bayAlignY = 360;
 const bayRadius = 100;
 const bayTurn = 0.38;
 const bayStraightenAt = 0.68;
 const bayMouthX = 165;
 const bayCarX = 95;
+const bayLaneX = bayCarX + bumperOffset + bodyHalfWidth + baySideGap;
 const bayLineY = bayAlignY - axleOffset - 20;
 const bayNeighborY = bayLineY - 20;
 
@@ -98,6 +99,7 @@ const bayTurnEnd = bayForward(1);
 const bayAlignedX = bayTurnEnd.x - bayRadius * Math.cos(bayTurnEnd.angle);
 const bayCenterY = bayTurnEnd.y + bayRadius * (Math.sin(bayTurnEnd.angle) + 1);
 const bayHalfWidth = 45;
+const bayRearNeighborY = bayCenterY + 96;
 
 function bayPose(index, t) {
   if (index === 0) return { x: bayLaneX, y: bayAlignY + 92 * (1 - t), angle: 0 };
@@ -243,7 +245,7 @@ function setupLesson(section, { exiting = false, mirrored = false, bay = false }
     label("↑  Arah maju awal", 205, 38);
     drawTrail();
     drawCar(bayCarX, bayNeighborY, -Math.PI / 2);
-    drawCar(bayCarX, bayCenterY + 96, -Math.PI / 2);
+    drawCar(bayCarX, bayRearNeighborY, Math.PI / 2);
 
     const current = pose(step, progress);
     const x = current.x - axleOffset * Math.sin(current.angle);
@@ -256,15 +258,27 @@ function setupLesson(section, { exiting = false, mirrored = false, bay = false }
     label(phase, 205, 74, "#ffcf85", 16);
 
     if (step < 2) {
-      const target = step === 0 ? { x: bayCarX - 54, y: bayLineY } : { x: bayMouthX, y: top };
+      const target = step === 0
+        ? { x: bayCarX - 54, y: bayLineY }
+        : { x: bayCarX + 54, y: bayRearNeighborY - 20 };
       if (progress >= 0.98) {
         const mirror = mirrorPosition(x, y, current.angle, -1);
         line(mirror.x, mirror.y, target.x, target.y, "#ffcf85", [6, 5]);
         marker(mirror.x, mirror.y);
+        if (step === 0) {
+          const from = bayCarX + bumperOffset;
+          const to = bayLaneX - bodyHalfWidth;
+          const middle = (from + to) / 2;
+          line(from, bayNeighborY, to, bayNeighborY, "#ffcf85");
+          line(from, bayNeighborY - 4, from, bayNeighborY + 4, "#ffcf85");
+          line(to, bayNeighborY - 4, to, bayNeighborY + 4, "#ffcf85");
+          line(middle, bayNeighborY, middle, bayNeighborY - 33, "#ffcf85", [4, 5]);
+          label("±0,5 m", middle - 22, bayNeighborY - 39, "#ffcf85");
+        }
       }
       marker(target.x, target.y);
       if (step === 0) label("Lampu belakang kanan", 32, target.y + 21, "#ffcf85", 13);
-      else label("Sudut kanan slot", target.x + 13, target.y + 15, "#ffcf85", 13);
+      else label("Lampu belakang", target.x + 16, target.y + 6, "#ffcf85", 13);
     }
   }
 
